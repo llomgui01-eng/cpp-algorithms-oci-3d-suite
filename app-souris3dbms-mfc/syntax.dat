@@ -1,0 +1,23 @@
+int function (char *parm1, int parm2, short parm3)
+{
+	char unchar; char tbchar[3][4];
+	int i, j = 4;
+	char *c, *pc = "constante char", x='a';
+
+	for (i = 0; i<100 ; i++){
+		if (j==4){
+			x = 'b';
+			j = 2;
+		}else if (j == 2){
+			x = 'c';
+			j = 4;
+		}
+	}
+	j = 3 + i;
+
+	i *= 2;
+
+	return 1;
+}
+
+

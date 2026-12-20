@@ -1,0 +1,158 @@
+-----------------------------------------------------------------------------
+--- définition du méta langage de contrôle de syntaxe/compilation
+--- Ce Graphe est chargé en mémoire vive et sert à l'analyse et au parsing
+--- du code.
+--- Cette VERSION du Méta Code est "Fine". Cela signifie en d'autres termes
+--- Que l'on abandonne la notion de MétaNode. En effet, cette notion économise
+--- beaucoup la taille du graphe car c'est l'algorithme de branchement des
+--- arcs sortants qui est compliqué, mais elle avait l'inconvénient d'être
+--- compliquée à gérer.
+--- Peut être rdviendra-t-on à la notion de MétaNode, mais pour l'instant, on
+--- définira un MétaGraphe qui sera simplement un graphe mais complet avec toutes
+--- les possibilités en espérant que cela ne soit pas trop complexe pour être
+--- stocké en mémoire vive.
+-----------------------------------------------------------------------------
+:NOM
+  RACINE.DECLARATION
+  int.NOM
+  int.*
+  char.NOM
+  char.*
+  long.NOM
+  long.*
+  double.NOM
+  double.*
+  float.NOM
+  float.*
+  *.NOM
+  NOM.;
+  NOM.=
+  *.*
+  NOM.[
+  [.CONSTANTE
+  CONSTANTE.]
+  ].[
+  ].=
+  ].;
+  =.{
+  {.CONSTANTE
+  CONSTANTE.,
+  ,.CONSTANTE
+  CONSTANTE.}
+  }.;
+  {.{
+  }.}
+-------------------
+  NOM_FUNC.(
+  (.NOM_PAR
+        PARAMETRE.,
+        ,.PARAMETRE
+        PARAMETRE.)
+        ).;
+-------------------
+:POINTEUR
+:FUNCTION
+-------------------
+:INSTRUCTION
+    :INSTRUCTION:AFFECTATION
+    :AFFECTATION:=
+    :AFFECTATION:AUTO_AFFECT
+    :INSTRUCTION:FUNCTIONCALL
+    :INSTRUCTION:ITERATION
+        :ITERATION:for
+        :ITERATION:do
+        :ITERATION:while
+    :INSTRUCTION:TEST
+        :TEST:if
+        :TEST:switch
+    :INSTRUCTION:BLOCK
+--        :BLOCK:{
+-------------------
+:RVALUE
+    :RVALUE:EXPRESSION
+        :EXPRESSION:FUNCTIONCALL
+        :EXPRESSION:CALCUL
+    :RVALUE:EXPUNITAIRE
+        :EXPUNITAIRE:CONSTANTE
+        :EXPUNITAIRE:NOM
+    :RVALUE:LVALUE
+:LVALUE
+    :LVALUE:NOM
+---------------------
+---------------------
+EXPRESSION.)
+(.EXPRESSION
+EXPRESSION.;
+:CALCUL
+---------------------
+-- pour les 2 ligne suivante ?
+---------------------
+    :CALCUL:EXPRESSION
+	CALCUL.CALCUL
+    CALCUL.OPERATEUR
+    OPERATEUR.CALCUL
+    ).OPERATEUR
+    (.RVALUE
+    ).;
+	).)
+	(.(
+    CALCUL.;
+-------------------
+-- OPERATEURS
+-------------------
+-------------------
+-- OPERATEURS ARithmétiques
+-------------------
+:OPERATEUR
+    :OPERATEUR:AROPBIN
+        :AROPBIN:+
+        :AROPBIN:-
+        :AROPBIN:*
+        :AROPBIN:/
+-------------------
+    :OPERATEUR:AUTO_AFFECT
+        :AUTO_AFFECT:*=
+        :AUTO_AFFECT:-=
+        :AUTO_AFFECT:+=
+        :AUTO_AFFECT:/=
+-------------------
+    :OPERATEUR:AROPUNA
+        :AROPUNA:+
+        :AROPUNA:-
+        :AROPUNA:++
+        :AROPUNA:--
+        :AROPUNA:--
+-------------------
+-- OPERATEURS LOgiques
+-------------------
+    :OPERATEUR:LOOPBIN
+        :LOOPBIN:||
+        :LOOPBIN:&&
+    :OPERATEUR:LOOPUNA
+        :LOOPUNA:!
+        :LOOPUNA:^
+        :LOOPUNA:~
+-------------------
+LVALUE.AFFECTATION
+-------------------
+-- le lvalue.affectation
+-- entraine le lvalue.auto_affect
+-- donc le
+-- lvalue.*=
+-- lvalue.+= etc..
+-------------------
+-- LVALUE.*=
+-- LVALUE.+=
+-- LVALUE.-=
+-- LVALUE./=
+-- LVALUE.++
+-- LVALUE.--
+-------------------
+=.RVALUE
+---- =.++ non car en fait ++toto est une RVALUE
+*.RVALUE
++.RVALUE
+-.RVALUE
+/.RVALUE
+-------------------
+=.RVALUE

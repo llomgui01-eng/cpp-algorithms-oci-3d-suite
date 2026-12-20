@@ -1,0 +1,628 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// French (France) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_FRA)
+#ifdef _WIN32
+LANGUAGE LANG_FRENCH, SUBLANG_FRENCH
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDR_MAINFRAME           BITMAP  MOVEABLE PURE   "res\\Toolbar.bmp"
+IDR_SELECT_TOOLBAR      BITMAP  DISCARDABLE     "res\\toolbar2.bmp"
+IDR_DRAW_TOOLBAR        BITMAP  DISCARDABLE     "res\\bmp00001.bmp"
+IDR_VIEW_TOOLBAR        BITMAP  DISCARDABLE     "res\\bmp00002.bmp"
+CSURFD                  BITMAP  DISCARDABLE     "res\\bmp00003.bmp"
+CSURFX                  BITMAP  DISCARDABLE     "res\\csurfd1.bmp"
+CSURFF                  BITMAP  DISCARDABLE     "res\\bmp00004.bmp"
+CSURFU                  BITMAP  DISCARDABLE     "res\\bmp00005.bmp"
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#define _AFX_NO_SPLITTER_RESOURCES\r\n"
+    "#define _AFX_NO_OLE_RESOURCES\r\n"
+    "#define _AFX_NO_TRACKER_RESOURCES\r\n"
+    "#define _AFX_NO_PROPERTY_RESOURCES\r\n"
+    "\r\n"
+    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_FRA)\r\n"
+    "#ifdef _WIN32\r\n"
+    "LANGUAGE 12, 1\r\n"
+    "#pragma code_page(1252)\r\n"
+    "#endif\r\n"
+    "#include ""res\\souris.rc2""  // non-Microsoft Visual C++ edited resources\r\n"
+    "#include ""l.fra\\afxres.rc""          // Standard components\r\n"
+    "#include ""l.fra\\afxprint.rc""        // printing/print preview resources\r\n"
+    "#endif\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDR_MAINFRAME           ICON    DISCARDABLE     "res\\souris.ico"
+IDR_SOURISTYPE          ICON    DISCARDABLE     "res\\sourisDoc.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Toolbar
+//
+
+IDR_MAINFRAME TOOLBAR DISCARDABLE  16, 15
+BEGIN
+    BUTTON      ID_FILE_NEW
+    BUTTON      ID_FILE_OPEN
+    BUTTON      ID_FILE_SAVE
+    SEPARATOR
+    BUTTON      ID_EDIT_CUT
+    BUTTON      ID_EDIT_COPY
+    BUTTON      ID_EDIT_PASTE
+    SEPARATOR
+    BUTTON      ID_FILE_PRINT
+    BUTTON      ID_APP_ABOUT
+END
+
+IDR_SELECT_TOOLBAR TOOLBAR DISCARDABLE  16, 16
+BEGIN
+    BUTTON      ID_MOD_COMMAND
+    BUTTON      ID_MOD_DRAW
+    BUTTON      ID_MOD_EDITVIEW
+END
+
+IDR_DRAW_TOOLBAR TOOLBAR DISCARDABLE  16, 15
+BEGIN
+    BUTTON      IDB_DRAW_POLYLINE
+    BUTTON      IDB_DRAW_POLY_SURF
+    BUTTON      IDB_DRAW_LINE
+    BUTTON      IDB_DRAW_ELLIPSE
+    BUTTON      IDB_DRAW_ELLIPSE_SURF
+    BUTTON      IDB_DRAW_ARC
+    BUTTON      IDB_DRAW_RECTANGLE
+    BUTTON      IDB_DRAW_RECT_SURF
+    BUTTON      IDB_DRAW_TEXT
+    BUTTON      IDB_COLOR_SURF
+    BUTTON      IDB_DRAW_RESIZE
+    BUTTON      IDB_DRAW_SCALE
+    BUTTON      IDB_DRAW_ROTATE
+    BUTTON      IDB_DRAW_MOVE
+    BUTTON      IDB_DRAW_GRID
+    BUTTON      IDB_DRAW_DELETE
+    BUTTON      IDB_DRAW_CHANGEMODE
+END
+
+IDR_VIEW_TOOLBAR TOOLBAR DISCARDABLE  20, 19
+BEGIN
+    BUTTON      IDB_VIEW_ZOOM_WinToWin
+    BUTTON      IDB_VIEW_ZOOM_WINDOW
+    BUTTON      IDB_VIEW_ZOOM_PREC
+    BUTTON      IDB_VIEW_ZOOMPLUS
+    BUTTON      IDB_VIEW_ZOOMMOINS
+    BUTTON      IDB_VIEW_PANO
+    BUTTON      IDB_VIEW_EDIT_SCU
+    BUTTON      IDB_VIEW_OEIL
+    BUTTON      IDB_VIEW_CURSOR
+    BUTTON      IDB_VIEW_EDIT_CURFONT
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MAINFRAME MENU PRELOAD DISCARDABLE 
+BEGIN
+    POPUP "&Fichier"
+    BEGIN
+        MENUITEM "&Nouveau\tCtrl+N",            ID_FILE_NEW
+        MENUITEM "&Ouvrir...\tCtrl+O",          ID_FILE_OPEN
+        MENUITEM SEPARATOR
+        MENUITEM "C&onfiguration de l'impression...", ID_FILE_PRINT_SETUP
+        MENUITEM SEPARATOR
+        MENUITEM "Fichier récent",              ID_FILE_MRU_FILE1, GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "&Quitter",                    ID_APP_EXIT
+    END
+    POPUP "&Affichage"
+    BEGIN
+        MENUITEM "&Barre d'outils",             ID_VIEW_TOOLBAR
+        MENUITEM "Barre d'é&tat",               ID_VIEW_STATUS_BAR
+    END
+    POPUP "&?"
+    BEGIN
+        MENUITEM "&A propos de souris...",      ID_APP_ABOUT
+    END
+END
+
+IDR_SOURISTYPE MENU PRELOAD DISCARDABLE 
+BEGIN
+    POPUP "&Fichier"
+    BEGIN
+        MENUITEM "&Nouveau\tCtrl+N",            ID_FILE_NEW
+        MENUITEM "&Ouvrir...\tCtrl+O",          ID_FILE_OPEN
+        MENUITEM "&Fermer",                     ID_FILE_CLOSE
+        MENUITEM "&Enregistrer\tCtrl+S",        ID_FILE_SAVE
+        MENUITEM "En&registrer sous...",        ID_FILE_SAVE_AS
+        MENUITEM SEPARATOR
+        MENUITEM "&Imprimer...\tCtrl+P",        ID_FILE_PRINT
+        MENUITEM "Aperçu a&vant impression",    ID_FILE_PRINT_PREVIEW
+        MENUITEM "C&onfiguration de l'impression...", ID_FILE_PRINT_SETUP
+        MENUITEM SEPARATOR
+        MENUITEM "Fichier récent",              ID_FILE_MRU_FILE1, GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "&Quitter",                    ID_APP_EXIT
+    END
+    POPUP "&Edition"
+    BEGIN
+        MENUITEM "&Annuler\tCtrl+Z",            ID_EDIT_UNDO
+        MENUITEM SEPARATOR
+        MENUITEM "&Couper\tCtrl+X",             ID_EDIT_CUT
+        MENUITEM "&Copier\tCtrl+C",             ID_EDIT_COPY
+        MENUITEM "C&oller\tCtrl+V",             ID_EDIT_PASTE
+    END
+    POPUP "&Affichage"
+    BEGIN
+        MENUITEM "&Barre d'outils",             ID_VIEW_TOOLBAR
+        MENUITEM "Barre d'é&tat",               ID_VIEW_STATUS_BAR
+        MENUITEM "Rendre visible barre de Selection", ID_VIEW_SELECT_TOOLBAR
+        MENUITEM "Voir la palette dessin",      ID_MOD_DRAW
+        MENUITEM "Voir la palette des vues",    ID_MOD_EDITVIEW
+    END
+    POPUP "Fe&nêtre"
+    BEGIN
+        MENUITEM "&Nouvelle fenêtre",           ID_WINDOW_NEW
+        MENUITEM "&Cascade",                    ID_WINDOW_CASCADE
+        MENUITEM "&Mosaïque",                   ID_WINDOW_TILE_HORZ
+        MENUITEM "&Réorganiser les icônes",     ID_WINDOW_ARRANGE
+    END
+    POPUP "Menu Test"
+    BEGIN
+        MENUITEM "Test de Modification de m_SizeDoc", 
+                                                ID_MENU_TEST_MODIF_m_SizeDoc
+        MENUITEM "Test de la modification de m_OrigDoc", 
+                                                ID_MENU_TEST_MODIF_m_OrigDoc
+    END
+    POPUP "&?"
+    BEGIN
+        MENUITEM "&A propos de souris...",      ID_APP_ABOUT
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Accelerator
+//
+
+IDR_MAINFRAME ACCELERATORS PRELOAD MOVEABLE PURE 
+BEGIN
+    "N",            ID_FILE_NEW,            VIRTKEY, CONTROL
+    "O",            ID_FILE_OPEN,           VIRTKEY, CONTROL
+    "S",            ID_FILE_SAVE,           VIRTKEY, CONTROL
+    "P",            ID_FILE_PRINT,          VIRTKEY, CONTROL
+    "Z",            ID_EDIT_UNDO,           VIRTKEY, CONTROL
+    "X",            ID_EDIT_CUT,            VIRTKEY, CONTROL
+    "C",            ID_EDIT_COPY,           VIRTKEY, CONTROL
+    "V",            ID_EDIT_PASTE,          VIRTKEY, CONTROL
+    VK_BACK,        ID_EDIT_UNDO,           VIRTKEY, ALT
+    VK_DELETE,      ID_EDIT_CUT,            VIRTKEY, SHIFT
+    VK_INSERT,      ID_EDIT_COPY,           VIRTKEY, CONTROL
+    VK_INSERT,      ID_EDIT_PASTE,          VIRTKEY, SHIFT
+    VK_F6,          ID_NEXT_PANE,           VIRTKEY 
+    VK_F6,          ID_PREV_PANE,           VIRTKEY, SHIFT
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+ID_DLG_m_SizeDoc DIALOG DISCARDABLE  0, 0, 329, 98
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Entrer les nouvelles valeurs de la Taille du Document"
+MENU IDR_SOURISTYPE
+FONT 8, "MS Sans Serif"
+BEGIN
+    ICON            IDR_MAINFRAME,IDC_STATIC,11,17,21,20
+    DEFPUSHBUTTON   "OK",IDOK,290,7,32,14,WS_GROUP
+    DEFPUSHBUTTON   "KO",IDCANCEL,290,27,32,14,WS_GROUP
+    LTEXT           "Hauteur:",IDC_STATIC,107,21,47,9
+    LTEXT           "Largeur:",IDC_STATIC,108,44,47,9
+    EDITTEXT        IDC_DLG_EDIT_m_SizeDocH,166,18,70,15,ES_AUTOHSCROLL | 
+                    ES_NUMBER
+    EDITTEXT        IDC_DLG_EDIT_m_SizeDocL,167,40,70,15,ES_AUTOHSCROLL | 
+                    ES_NUMBER
+END
+
+IDD_DIALOG_KEY_VALUE DIALOG DISCARDABLE  350, 200, 255, 125
+STYLE DS_MODALFRAME | DS_3DLOOK | DS_CENTER | WS_POPUP | WS_CAPTION | 
+    WS_SYSMENU
+CAPTION "     Saisie d'une Valeur de clé AVL"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CONTROL         "AVL",IDC_RADIO_AVL,"Button",BS_AUTORADIOBUTTON | 
+                    BS_LEFTTEXT | BS_LEFT,145,18,43,15
+    CONTROL         "ABT",IDC_RADIO_ABT,"Button",BS_AUTORADIOBUTTON | 
+                    BS_LEFTTEXT,145,39,43,14
+    PUSHBUTTON      "DELETE",ID_DELKEY,98,96,36,14
+    DEFPUSHBUTTON   "Cancel",IDCANCEL,12,96,39,14
+    PUSHBUTTON      "INSERT",ID_INSKEY,55,96,37,14
+    EDITTEXT        IDC_EDIT_KEY_VALUE,11,23,122,16,ES_AUTOHSCROLL
+    LTEXT           "Saisir Valeur Clé",IDC_STATIC,12,9,120,10
+    GROUPBOX        "Type",IDC_STATIC,139,9,55,58,BS_CENTER | WS_GROUP
+    EDITTEXT        IDC_EDIT_KEY_REPLACE,12,49,121,16,ES_AUTOHSCROLL
+    PUSHBUTTON      "REPLACE",ID_REPKEY,141,96,36,14
+END
+
+IDD_DIALOG2 DIALOG DISCARDABLE  0, 0, 278, 143
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Surfaces"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "Couleur de Remplissage",IDC_STATIC,17,23,90,10
+    LTEXT           "Epaisseur Contour",IDC_STATIC,18,48,74,9
+    LTEXT           "Couleur Contour",IDC_STATIC,18,73,60,9
+    LTEXT           "Style de Bord",IDC_STATIC,18,88,58,9
+    LTEXT           "Style de Surface",IDC_STATIC,18,105,63,10
+    CONTROL         "csurf",IDC_BUTTON1,"Button",BS_OWNERDRAW | WS_TABSTOP,
+                    111,18,25,17
+    EDITTEXT        IDC_EDIT1,110,46,49,12,ES_AUTOHSCROLL
+    CONTROL         "Spin1",IDC_SPIN1,"msctls_updown32",UDS_ARROWKEYS,168,46,
+                    10,14
+    PUSHBUTTON      "...",IDC_BUTTON2,111,72,27,10,BS_CENTER | BS_VCENTER
+    PUSHBUTTON      "...",IDC_BUTTON3,112,88,27,10
+    PUSHBUTTON      "...",IDC_BUTTON4,111,105,29,10
+END
+
+IDD_DIALOG3 DIALOG DISCARDABLE  0, 0, 273, 124
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Polylignes"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "Epaisseur",IDC_STATIC,19,21,46,9
+    LTEXT           "Couleur",IDC_STATIC,20,46,38,8
+    LTEXT           "Style",IDC_STATIC,21,75,36,9
+    LTEXT           "Fermée",IDC_STATIC,22,96,45,9
+    CONTROL         "Check1",IDC_CHECK1,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,71,96,13,11
+    PUSHBUTTON      "...",IDC_BUTTON1,66,44,31,13
+    PUSHBUTTON      "...",IDC_BUTTON2,66,73,32,13
+    EDITTEXT        IDC_EDIT1,65,21,44,11,ES_AUTOHSCROLL
+    SCROLLBAR       IDC_SCROLLBAR1,116,20,9,13,SBS_VERT
+END
+
+
+#ifndef _MAC
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,1
+ PRODUCTVERSION 1,0,0,1
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "\0"
+            VALUE "FileDescription", "Application MFC SOURIS\0"
+            VALUE "FileVersion", "1, 0, 0, 1\0"
+            VALUE "InternalName", "SOURIS\0"
+            VALUE "LegalCopyright", "Copyright © 1998\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "SOURIS.EXE\0"
+            VALUE "ProductName", "Application SOURIS\0"
+            VALUE "ProductVersion", "1, 0, 0, 1\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Traduction", 0x409, 1200
+    END
+END
+
+#endif    // !_MAC
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    ID_DLG_m_SizeDoc, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 322
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 91
+    END
+
+    IDD_DIALOG_KEY_VALUE, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 248
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 118
+    END
+
+    IDD_DIALOG2, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 271
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 136
+    END
+
+    IDD_DIALOG3, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 266
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 117
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE PRELOAD DISCARDABLE 
+BEGIN
+    IDR_MAINFRAME           "souris"
+    IDR_SOURISTYPE          "\nSouris\nSouris\n\n\nSouris.Document\nSouris Document"
+END
+
+STRINGTABLE PRELOAD DISCARDABLE 
+BEGIN
+    AFX_IDS_APP_TITLE       "souris"
+    AFX_IDS_IDLEMESSAGE     "Prêt"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_INDICATOR_EXT        "EXT"
+    ID_INDICATOR_CAPS       "MAJ"
+    ID_INDICATOR_NUM        "NUM"
+    ID_INDICATOR_SCRL       "DEF"
+    ID_INDICATOR_OVR        "ECR"
+    ID_INDICATOR_REC        "ENR"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_FILE_NEW             "Crée un nouveau document\nNouveau"
+    ID_FILE_OPEN            "Ouvre un document existant\nOuvrir"
+    ID_FILE_CLOSE           "Ferme le document actif\nFermer"
+    ID_FILE_SAVE            "Enregistre le document actif\nEnregistrer"
+    ID_FILE_SAVE_AS         "Enregistre le document actif sous un nouveau nom\nEnregistrer sous"
+    ID_FILE_PAGE_SETUP      "Change les options d'impression\nMise en page"
+    ID_FILE_PRINT_SETUP     "Change les options d'imprimante et d'impression\nConfiguration de l'impression"
+    ID_FILE_PRINT           "Imprime le document actif\nImprimer"
+    ID_FILE_PRINT_PREVIEW   "Affiche des pages entières\nAperçu avant impression"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_APP_ABOUT            "Affiche des informations sur le programme, le numéro de version et le copyright\nA propos de"
+    ID_APP_EXIT             "Ferme l'application ; propose d'enregistrer les documents\nQuitter"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_FILE_MRU_FILE1       "Ouvre ce document"
+    ID_FILE_MRU_FILE2       "Ouvre ce document"
+    ID_FILE_MRU_FILE3       "Ouvre ce document"
+    ID_FILE_MRU_FILE4       "Ouvre ce document"
+    ID_FILE_MRU_FILE5       "Ouvre ce document"
+    ID_FILE_MRU_FILE6       "Ouvre ce document"
+    ID_FILE_MRU_FILE7       "Ouvre ce document"
+    ID_FILE_MRU_FILE8       "Ouvre ce document"
+    ID_FILE_MRU_FILE9       "Ouvre ce document"
+    ID_FILE_MRU_FILE10      "Ouvre ce document"
+    ID_FILE_MRU_FILE11      "Ouvre ce document"
+    ID_FILE_MRU_FILE12      "Ouvre ce document"
+    ID_FILE_MRU_FILE13      "Ouvre ce document"
+    ID_FILE_MRU_FILE14      "Ouvre ce document"
+    ID_FILE_MRU_FILE15      "Ouvre ce document"
+    ID_FILE_MRU_FILE16      "Ouvre ce document"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_NEXT_PANE            "Passe au volet de fenêtre suivant\nVolet suivant"
+    ID_PREV_PANE            "Revient au volet précédent\nVolet précédent"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_WINDOW_NEW           "Ouvre une nouvelle fenêtre pour le document actif\nNouvelle fenêtre"
+    ID_WINDOW_ARRANGE       "Réorganise les icônes en bas de la fenêtre\nRéorganise les icônes"
+    ID_WINDOW_CASCADE       "Réorganise les fenêtres en cascade\nCascade"
+    ID_WINDOW_TILE_HORZ     "Réorganise les fenêtres en une mosaïque\nMosaïque"
+    ID_WINDOW_TILE_VERT     "Réorganise les fenêtres en une mosaïque\nMosaïque"
+    ID_WINDOW_SPLIT         "Fractionne la fenêtre active en deux volets\nFractionner"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_EDIT_CLEAR           "Efface la sélection\nEffacer"
+    ID_EDIT_CLEAR_ALL       "Efface tout\nEffacer tout"
+    ID_EDIT_COPY            "Copie la sélection et la place dans le Presse-papiers\nCopier"
+    ID_EDIT_CUT             "Supprime la sélection et la place dans le Presse-papiers\nCopier"
+    ID_EDIT_FIND            "Recherche le texte spécifié\nRechercher"
+    ID_EDIT_PASTE           "Insère le contenu du Presse-papiers\nColler"
+    ID_EDIT_REPEAT          "Répète la dernière action\nRépéter"
+    ID_EDIT_REPLACE         "Remplace le texte spécifique par un texte différent\nRemplacer"
+    ID_EDIT_SELECT_ALL      "Sélectionne le document entier\nSélectionner tout"
+    ID_EDIT_UNDO            "Annule la dernière action\nAnnuler"
+    ID_EDIT_REDO            "Rétablit l'action précédemment annulée\nRétablir"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_VIEW_TOOLBAR         "Affiche ou masque la barre d'outils\nBarre d'outils"
+    ID_VIEW_STATUS_BAR      "Affiche ou masque la barre d'état\nBarre d'état"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    AFX_IDS_SCSIZE          "Change la taille de la fenêtre"
+    AFX_IDS_SCMOVE          "Change la position de la fenêtre"
+    AFX_IDS_SCMINIMIZE      "Réduit la fenêtre en icône"
+    AFX_IDS_SCMAXIMIZE      "Agrandit la fenêtre au format de l'écran"
+    AFX_IDS_SCNEXTWINDOW    "Passe à la fenêtre de document suivante"
+    AFX_IDS_SCPREVWINDOW    "Passe à la fenêtre de document précédente"
+    AFX_IDS_SCCLOSE         "Ferme la fenêtre active et propose l'enregistrement des documents"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    AFX_IDS_SCRESTORE       "Restaure la fenêtre à sa taille d'origine"
+    AFX_IDS_SCTASKLIST      "Active la liste des tâches"
+    AFX_IDS_MDICHILD        "Active cette fenêtre"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    AFX_IDS_PREVIEW_CLOSE   "Ferme le mode d'aperçu avant impression\nFermer l'aperçu"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_MENU_TEST            "Ceci est le Prompt du Menu ID_MENU_TEST"
+    ID_MENU_TEST_MODIF_m_SizeDoc "Que fait la modification de m_SizeDoc ???"
+    ID_MENU_TEST_MODIF_m_OrigDoc "Que fait la modification de m_OrigDoc ???"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_MOD_COMMAND          "Selectionner la barre d'outils ""Mode commandes"""
+    ID_MOD_DRAW             "Selection de la barre d'outils ""Mode dessin"""
+    ID_MOD_EDITVIEW         "Selection de la barre d'outils d'édition des vues"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDB_DRAW_POLYLINE       "Dessiner une polyligne"
+    IDB_DRAW_POLY_SURF      "Dessiner un polygône"
+    IDB_DRAW_LINE           "Dessiner un segment"
+    IDB_DRAW_ELLIPSE        "Dessiner une ellipse"
+    IDB_DRAW_ELLIPSE_SURF   "Dessiner une face elliptique"
+    IDB_DRAW_ARC            "Dessiner un arc d'ellipse"
+    IDB_DRAW_RECTANGLE      "Dessiner un rectangle"
+    IDB_DRAW_RECT_SURF      "Dessiner une face rectangulaire"
+    IDB_DRAW_TEXT           "Dessiner du texte"
+    IDB_COLOR_SURF          "Colorrier la surface"
+    IDB_DRAW_RESIZE         "Retailler un objet graphique"
+    IDB_DRAW_SCALE          "Modification de l'échelle d'un objet graphique"
+    IDB_DRAW_ROTATE         "Faire tourner l'objet graphique"
+    IDB_DRAW_MOVE           "Déplacer un objet graphique"
+    IDB_DRAW_GRID           "Activer la grille snap mode"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDB_DRAW_DELETE         "Effacer un composant"
+    IDB_DRAW_CHANGEMODE     "Changer la pallette de dessin"
+    IDB_VIEW_ZOOM_WinToWin  "Zoom d'une zone dans une autre (Zoom+Pan)"
+    IDB_VIEW_PANO           "Panoramique"
+    IDB_VIEW_ZOOMPLUS       "Zoom + d'un facteur déterminé configurable"
+    IDB_VIEW_ZOOMMOINS      "Zoom - d'un facteur determiné (configurable)"
+    IDB_VIEW_EDIT_SCU       "Panneau de dialogue du système de cordonnées"
+    IDB_VIEW_EDIT_CURFONT   "Choix de la police courrante..."
+    IDB_VIEW_ZOOM_WINDOW    "Zoom fenêtre"
+    IDB_VIEW_ZOOM_PREC      "Zoom précédent (si vue précédente existe)"
+    IDB_VIEW_OEIL           "Dialogue de paramêtrage de l'oeil"
+    IDB_VIEW_CURSOR         "Modification de l'apparence du curseur"
+END
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    ID_VIEW_SELECT_TOOLBAR  "Affichage de la barre de selection des outils"
+END
+
+#endif    // French (France) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+#define _AFX_NO_SPLITTER_RESOURCES
+#define _AFX_NO_OLE_RESOURCES
+#define _AFX_NO_TRACKER_RESOURCES
+#define _AFX_NO_PROPERTY_RESOURCES
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_FRA)
+#ifdef _WIN32
+LANGUAGE 12, 1
+#pragma code_page(1252)
+#endif
+#include "res\souris.rc2"  // non-Microsoft Visual C++ edited resources
+#include "l.fra\afxres.rc"          // Standard components
+#include "l.fra\afxprint.rc"        // printing/print preview resources
+#endif
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

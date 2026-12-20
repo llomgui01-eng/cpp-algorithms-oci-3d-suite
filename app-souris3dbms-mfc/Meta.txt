@@ -1,0 +1,297 @@
+------------------------------------------------------------------------------
+-- définition du méta langage de contrôle de syntaxe/compilation			--
+-- Ce Graphe est chargé en mémoire vive et sert à l'analyse et au parsing	--
+-- du code.																	--
+--																			--
+-- ATTENTION: dans un 1er temps, pour simplifier l'analyse de la grammaire	--
+-- il est impératif que toutes les relations de type "X EST UN . ou EST UN."--
+-- soient définies après les relations "X est suivit par" !!!!!				--
+------------------------------------------------------------------------------
+:RACINE
+------------------------------------------------------------------------------
+-- déclaration des Méta Nodes
+------------------------------------------------------------------------------
+:NOM
+	  :NOM_VAR	
+  :NOM_FUNC
+  :NOM_PARM
+  :NOM_USERTYPE
+------------------------------------------------------------------------------
+-- déclaration des substitutions
+-- nom peut être substitué par un:
+-- nom_var, nom_func, nom_parm ...
+------------------------------------------------------------------------------
+    :NOM:NOM_VAR
+    :NOM:NOM_FUNC
+    :NOM:NOM_PARM
+    :NOM:NOM_USERTYPE
+--
+------------------------------------------------------------------------------
+-- déclaration de Méta Nodes
+------------------------------------------------------------------------------
+:DECLARATION
+  :DECL_VARIABLE
+  :DECL_FUNCTION
+  :DECL_PARAMETRE
+  :DECL_USERTYPE
+------------------------------------------------------------------------------
+-- déclaration des substitutions
+-- décl peut être substitué par un:
+-- decl_variable, decl_function ...
+------------------------------------------------------------------------------
+    :DECLARATION:DECL_VARIABLE
+    :DECLARATION:DECL_FUNCTION
+    :DECLARATION:DECL_PARAMETRE
+------------------------------------------------------------------------------
+-- rem lorsque l'on a une auto-boucle, on ne l'essayera que lorsque le méta
+-- élément sera au complet. ainsi, declaration.declaration n'est possible
+-- qu'une fois l'instruction de déclaration complète
+-- DECLARATION.DECLARATION
+------------------------------------------------------------------------------
+-- Après racine viennent forcément
+-- et uniquement une ou des decl
+------------------------------------------------------------------------------
+RACINE.DECLARATION
+------------------------------------------------------------------------------
+-- on a pas le droit de faire X.X
+-- quand X est un MétaNode
+------------------------------------------------------------------------------
+:TYPE
+    DECLARATION.TYPE
+------------------------------------------------------------------------------
+-- déclaration des substitutions de
+-- type peut être substitué par un:
+-- int, long, short, double, float...
+------------------------------------------------------------------------------
+    :TYPE:int
+    :TYPE:short
+    :TYPE:char
+    :TYPE:long
+    :TYPE:float
+    :TYPE:double
+------------------------------------------------------------------------------
+-- type peut être suivi par:
+-- un nom de variable, mais aussi un
+-- nom de paramètre de fonction ...
+-- donc type peut être suivi par le
+-- méta élément NOM qui regroupe tous
+-- ces NOM_xxx
+------------------------------------------------------------------------------
+        TYPE.NOM
+        TYPE.*
+		*.*
+        *.NOM
+------------------------------------------------------------------------------
+-- par contre je crois que pour un
+-- nom de fonction on est obligé de
+-- mettre des () même si c'est vide
+-- d'argument (déclaration).
+-- c'est pôurquoi on a NOM_VAR.;
+-- mais pas NOM.; qui permettrait
+-- de faire "int unefonc;" alors que
+-- l'on doit faire "int unefonc(void);"
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- dans la définition telle que suit
+-- CONSTANTE est une constante scalaire
+-- donc qui peut figurer dans un tableau
+-- ex: "2*3" etc...
+------------------------------------------------------------------------------
+:CONSTANTE
+:CONST_SCALAIRE
+:CONST_CHAINE
+:CONST_CARACTERE
+:CONST_DECIMAL
+:CONST_STRUCTURE
+:CONST_TABLEAU
+------------------------------------------------------------------------------
+  :CONSTANTE:CONST_SCALAIRE
+  :CONSTANTE:CONST_CHAINE
+  :CONSTANTE:CONST_CARACTERE
+  :CONSTANTE:CONST_DECIMAL
+  :CONSTANTE:CONST_STRUCTURE
+-- rem: const structure et tableau sont identiques
+--  :CONSTANTE:CONST_TABLEAU
+------------------------------------------------------------------------------
+-- Les lignes qui suivant servent également aux 
+-- Lvalues lorsque l'on a par exemple
+-- toto[10] = 'a'; soit:
+-- nom_var.[.constante.].=.constante.;
+------------------------------------------------------------------------------
+        NOM_VAR.;
+        NOM_VAR.=
+        NOM_VAR.[
+        [.CONST_SCALAIRE
+        CONST_SCALAIRE.]
+        ].[
+        ].=
+        ].;
+        =.CONSTANTE
+------------------------------------------------------------------------------
+-- lorsque l'on a une init de constante
+-- tableau/structure on peut avoir
+-- = { ...}. Mais les constantes peuvent
+-- être emboîtées donc "récursives".
+------------------------------------------------------------------------------
+		DECL_FUNCTION.{
+        =.{
+        {.CONSTANTE
+        CONSTANTE.,
+        ,.CONSTANTE
+        CONSTANTE.}
+        }.;
+        }.,
+        ,.{
+        }.}
+        {.{
+------------------------------------------------------------------------------
+-- spécificité des declarations de fonctions
+-- Les ( sont en effet spécifiques aux déclarations de fonctions.
+------------------------------------------------------------------------------
+        NOM_FUNC.(
+        (.DECL_PARAMETRE
+        (.)
+        NOM_PARM.=
+        NOM_PARM.,
+        ,.DECL_PARAMETRE
+        NOM_PARM.)
+        ).;
+------------------------------------------------------------------------------
+:POINTEUR
+:FUNCTION
+:FUNCTION_CALL
+:INSTRUCTION
+:AFFECTATION
+:AUTO_AFFECT
+:ITERATION
+:TEST
+:BLOCK
+------------------------------------------------------------------------------
+    :INSTRUCTION:AFFECTATION
+      :AFFECTATION:=
+      :AFFECTATION:AUTO_AFFECT
+    :INSTRUCTION:FUNCTION_CALL
+    :INSTRUCTION:ITERATION
+        :ITERATION:for
+        :ITERATION:do
+        :ITERATION:while
+    :INSTRUCTION:TEST
+        :TEST:if
+        :TEST:switch
+    :INSTRUCTION:BLOCK
+------------------------------------------------------------------------------
+      BLOCK.{
+      {.INSTRUCTION
+      INSTRUCTION.;
+      ;.}
+------------------------------------------------------------------------------
+-- définition des Méta Nodes expressions
+------------------------------------------------------------------------------
+:RVALUE
+:LVALUE
+:EXPRESSION
+:CALCUL
+:EXPUNITAIRE
+------------------------------------------------------------------------------
+    :RVALUE:EXPRESSION
+        :EXPRESSION:FUNCTION_CALL
+        :EXPRESSION:CALCUL
+    :RVALUE:EXPUNITAIRE
+        :EXPUNITAIRE:CONSTANTE
+        :EXPUNITAIRE:NOM_VAR
+    :RVALUE:LVALUE
+    :LVALUE:NOM_VAR
+------------------------------------------------------------------------------
+-- définition des possibilités légales
+-- de succession des éléments
+-- un CALCUL est défini comme une opération
+-- simple. exemple: a+b
+-- (a+b) * c n'est pas un calcul mais
+-- (.calcul.).*.c
+------------------------------------------------------------------------------
+EXPRESSION.)
+(.EXPRESSION
+EXPRESSION.;
+------------------------------------------------------------------------------
+-- Comme l'expression peut être definie récursive
+-- il faut lier les calculs entre eux par des 
+-- parenthèses et/ou des opérateurs
+------------------------------------------------------------------------------
+    (.EXPRESSION
+    EXPRESSION.)
+    ).OPERATEUR
+    OPERATEUR.EXPRESSION
+    ).;
+	).)
+	(.(
+------------------------------------------------------------------------------
+-- OPERATEURS
+------------------------------------------------------------------------------
+--
+------------------------------------------------------------------------------
+-- OPERATEURS ARithmétiques
+------------------------------------------------------------------------------
+:OPERATEUR
+:AROPBIN
+    :OPERATEUR:AROPBIN
+        :AROPBIN:+
+        :AROPBIN:-
+        :AROPBIN:*
+        :AROPBIN:/
+------------------------------------------------------------------------------
+:AUTO_AFFECT
+    :OPERATEUR:AUTO_AFFECT
+        :AUTO_AFFECT:*=
+        :AUTO_AFFECT:-=
+        :AUTO_AFFECT:+=
+        :AUTO_AFFECT:/=
+------------------------------------------------------------------------------
+:AROPUNA
+    :OPERATEUR:AROPUNA
+-- attention + et - sont préfixés
+-- dans le cas présent. ex: +2, -5 ..
+--
+        :AROPUNA:+
+        :AROPUNA:-
+-- et il y a les post ou pré fixés
+-- ex: i++ ou ++i
+--
+        :AROPUNA:++
+        :AROPUNA:--
+        :AROPUNA:--
+------------------------------------------------------------------------------
+-- OPERATEURS LOgiques
+------------------------------------------------------------------------------
+:LOOPBIN
+:LOOPUNA
+    :OPERATEUR:LOOPBIN
+        :LOOPBIN:||
+        :LOOPBIN:&&
+    :OPERATEUR:LOOPUNA
+        :LOOPUNA:!
+        :LOOPUNA:^
+        :LOOPUNA:~
+------------------------------------------------------------------------------
+LVALUE.AFFECTATION
+------------------------------------------------------------------------------
+-- le lvalue.affectation
+-- entraine le lvalue.auto_affect
+-- donc le
+-- lvalue.*=
+-- lvalue.+= etc..
+------------------------------------------------------------------------------
+-- LVALUE.*=
+-- LVALUE.+=
+-- LVALUE.-=
+-- LVALUE./=
+-- LVALUE.++
+-- LVALUE.--
+------------------------------------------------------------------------------
+=.RVALUE
+---- =.++ non car en fait ++toto est une RVALUE
+*.RVALUE
++.RVALUE
+-.RVALUE
+/.RVALUE
+------------------------------------------------------------------------------
+=.RVALUE
