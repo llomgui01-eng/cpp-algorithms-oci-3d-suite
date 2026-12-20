@@ -19,3 +19,19 @@
 
 ## Licence
 Distribué sous licence MIT (`LICENSE`).
+
+## Diagramme d'architecture (Mermaid)
+
+```mermaid
+graph TD
+    TObj[TObj : Racine commune] -->|virtual| TContenant[TContenant : Conteneur]
+    TObj -->|virtual| TContenu[TContenu : Élément polymorphe]
+    TContenu --> TContSerial[TContSerial : Sérialisation binaire]
+    TContenant --> TRecip[TRecip / TCtn : Conteneurs imbricables]
+    TContSerial --> TRecip
+    TRecip --> TLstS[TLstS / TPile / TFile]
+    TRecip --> TGenTree[TGenTree : TABTree & TGBTree]
+    TContSerial --> TMatrice[TMatrice & TVect]
+    TContSerial --> TGraphe[TGraphe : Topologie & Géométrie 3D]
+    TContSerial --> TSysCoo[TSysCoo & TCameraG : O / P / Fish]
+```
