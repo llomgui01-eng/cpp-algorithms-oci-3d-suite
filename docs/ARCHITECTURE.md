@@ -1,25 +1,130 @@
-# Architecture Technique Détaillée — cpp-algorithms-oci-3d-suite
+# Architecture Complète — Souris3DBMS & Moteur ETL/OCI (C++)
 
-## 1. Hiérarchie Fondamentale en Diamant (core-structures/Classb.h)
-* **Racine commune `TObj`** héritée virtuellement par `TContenant` et `TContenu`.
-* **Conteneurs imbricables (`TRecip`, `TCtn`)** : héritage multiple `TContenant` + `TContSerial` permettant d'imbriquer listes (`TLstS`), piles (`TPile`), files (`TFile`), tableaux (`TArrO`) et arbres (`TGenTree`).
-* **Sérialisation binaire (`TContSerial`)** : persistance intégrée pour `TLong`, `TReel`, `TString`, `TMatrice`, `TSysCoo`, `TGraphe`, `TKeyObj` et `TCompositeKey`.
+## Diagramme des Classes (Hiérarchie Réelle)
 
-## 2. Structures d'Arbres (TBTree, TGBTree, TABTree)
-* **TBTree** : arbre binaire de recherche (`TNode`, `TBinNode`).
-* **TGBTree** : arbre équilibré AVL par rotations simples et doubles (`fg`, `fd`).
-* **TABTree** : arbre (a,b) généralisé multi-niveaux (`TList *Levels`, `TABNode`, `TBalise`, `TLeaf`) avec calcul automatique de positionnement graphique (`tf`, `deltaX`, `deltaY`).
+```mermaid
+classDiagram
+    direction TB
 
-## 3. Calcul Matriciel & Graphes (TMatrice, TVect, TGraphe)
-* **TMatrice / TVect** : allocation 2D dynamique, codes d'erreur dédiés (`MATOK`, `ISNOTCARR`, `ISNOTINVE`), transposition, déterminant, inversion par pivot de Gauss et transformations (`AXX`, `AXY`, `AXZ`).
-* **TGraphe** : séparation en 3 couches — topologique (`TGraphNode`, `TGraphArc`), géométrique (`TGraphGeoNode`, `TGraphGeoArc`) et graphique (`TGraphGraphicNode`, `TGraphGraphicArc`).
+    namespace Core_Diamond {
+        class TObj
+        class TContenant
+        class TContenu
+        class TContSerial
+        class TContGen
+        class TRecip
+        class TAtom
+        class TMaillon
+        class TCase
+    }
+    TObj <|-- TContenant : virtual
+    TObj <|-- TContenu : virtual
+    TContenu <|-- TContSerial
+    TContenu <|-- TContGen
+    TContenant <|-- TRecip
+    TContSerial <|-- TRecip
+    TRecip <|-- TAtom
+    TRecip <|-- TMaillon
+    TRecip <|-- TCase
 
-## 4. Moteur Oracle OCI & ETL C++ (oci-rdbms-engine/applirdbms.h)
-* **TConnection & TObjRDBMS** : sessions multiples OCI (77 codes `cda.ft`) et chiffrement du mot de passe (`EnCrypt`).
-* **TCursor, TBindVar & TTypCol** : analyse SQL (`OPARSE`), liaison typée et array fetch.
-* **TMemTable & TMemIndex** : tables et index équilibrés en mémoire pour les jointures RAM.
-* **TLectG, TLectF, TLectB & TSynchro** : lecture unifiée de fichiers (`TLectF`) et de curseurs Oracle (`TLectB`) par double héritage, avec tri-fusion et ruptures hiérarchiques (`UTI_TRIPLET`, `UTI_EVNT`).
+    namespace Containers_Trees {
+        class TCtn
+        class TLstS
+        class TList
+        class TArrO
+        class TGenTree
+        class TABTree
+        class TGBTree
+        class TNode
+        class TBinNode
+        class TQuadNode
+        class TABNode
+        class TLeaf
+        class TBTree
+    }
+    TCtn <|-- TLstS
+    TCtn <|-- TList
+    TCtn <|-- TArrO
+    TCtn <|-- TGenTree
+    TGenTree <|-- TABTree
+    TGenTree <|-- TGBTree
+    TAtom <|-- TNode
+    TNode <|-- TBinNode
+    TBinNode <|-- TQuadNode
+    TBinNode <|-- TBTree
+    TQuadNode <|-- TABNode
+    TQuadNode <|-- TLeaf
 
-## 5. Compilateur & Caméras 3D (Process.h & igraph.h)
-* **TProcess & TGrammaire** : compilation en arbres syntaxiques précompilés (`TStmt`, `TStmtI`, `TStmtM`).
-* **TSysCoo, TDocCoo & TCameraG** : changements de repères ND et projections orthogonale (`TCameraO`), perspective (`TCameraP`) et fisheye (`TCamFish`), avec primitives `TPolyGon`, `TPolyLine`, `TPolyEdre` et `TCircle`.
+    namespace Math_Graphs {
+        class TMatrice
+        class TVect
+        class TSysCoo
+        class TGraphe
+        class TGraphNode
+        class TGraphArc
+        class TGraphGeoNode
+        class TGraphGeoArc
+    }
+    TContSerial <|-- TMatrice
+    TMatrice <|-- TVect
+    TContSerial <|-- TSysCoo
+    TContSerial <|-- TGraphe
+    TContSerial <|-- TGraphNode
+    TContSerial <|-- TGraphArc
+    TGraphNode <|-- TGraphGeoNode
+    TGraphArc <|-- TGraphGeoArc
+
+    namespace OCI_ETL_Parser {
+        class TObjDB
+        class TConnection
+        class TCursor
+        class TTypCol
+        class TBindVar
+        class TFichier
+        class TObjRDBMS
+        class TLectG
+        class TLectF
+        class TLectB
+        class TSynchro
+        class TProcess
+        class TGrammaire
+        class TStmt
+    }
+    TContenu <|-- TObjDB
+    TObjDB <|-- TConnection
+    TObjDB <|-- TCursor
+    TObjDB <|-- TTypCol
+    TObjDB <|-- TBindVar
+    TObjDB <|-- TFichier
+    TObjDB <|-- TObjRDBMS
+    TObjDB <|-- TSynchro
+    TLectG <|-- TLectF
+    TFichier <|-- TLectF
+    TLectG <|-- TLectB
+    TCursor <|-- TLectB
+    TConnection ..> TCursor : friend
+    TContGen <|-- TProcess
+    TContGen <|-- TGrammaire
+    TContGen <|-- TStmt
+
+    namespace Graphics_3D {
+        class TCameraG
+        class TCameraO
+        class TCameraP
+        class TCamFish
+        class TObjGraph
+        class TPolyGon
+        class TPolyLine
+        class TPolyEdre
+        class TCircle
+    }
+    TSysCoo <|-- TCameraG
+    TCameraG <|-- TCameraO
+    TCameraG <|-- TCameraP
+    TCameraO <|-- TCamFish
+    TContenu <|-- TObjGraph
+    TObjGraph <|-- TPolyGon
+    TObjGraph <|-- TPolyLine
+    TObjGraph <|-- TPolyEdre
+    TObjGraph <|-- TCircle
+```
