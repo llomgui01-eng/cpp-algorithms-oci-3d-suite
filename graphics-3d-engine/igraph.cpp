@@ -1503,7 +1503,7 @@ CString dbgtxt;
 	  // 'txt' tienne exactement dans le rectangle 'cadre_texte':
 	  LogFont.lfHeight	=	abs(cadre_texte.Height());
 	  if (!LogFont.lfHeight) LogFont.lfHeight = 1;
-	  LogFont.lfWidth	=	abs((2/3)*cadre_texte.Width()/strlen(txt));
+	  LogFont.lfWidth	=	abs((long)((2.0/3.0)*cadre_texte.Width()/strlen(txt)));
 	  if (!LogFont.lfWidth) LogFont.lfWidth = 1;
 	  // Police de "travail": on crée une nouvelle police "logique" identique
 	  // à la police courante récupérée dans LogFont, mais retaillée:

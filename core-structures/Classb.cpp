@@ -6467,7 +6467,7 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
 		  Desc[i]	=	si;
 		  ci	=	va_arg(Marker, TContenu*);
 		  if (!ci) break;
-		  si	=	va_arg(Marker, short);
+		  si	=	va_arg(Marker, int);
 		  i++;
 	  }
 	  va_end   (Marker);
@@ -7196,7 +7196,7 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
   // Constructeur d'une matrice copie de la matrice passée en paramètre.	//
   //																		//
   ////////////////////////////////////////////////////////////////////////////
-  TMatrice::TMatrice(TMatrice& Source)
+  TMatrice::TMatrice(const TMatrice& Source)
   {
 	data	=	(double **)malloc(Source.nl*sizeof(double *));
 	if (data){
@@ -8776,7 +8776,7 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
   double TVect :: operator | (TVect &v2)
   {
 	  TVect& v1			=	(*this);
-	  TMatrice&	m1		=	v1*(!v2);	// Matrice(1,1)
+	  TMatrice	m1		=	v1*(!v2);	// Matrice(1,1)
 	  // COS angle
 	  double	n1	=	v1.GetNorme();
 	  double	n2	=	v2.GetNorme();
@@ -9437,7 +9437,7 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
 		}
 		ai	=	va_arg(Marker, TGraphArc*);
 		if (!ai) break;
-		si	=	va_arg(Marker, short);
+		si	=	va_arg(Marker, int);
 	}
 	va_end   (Marker);
 	return 0;	// OK

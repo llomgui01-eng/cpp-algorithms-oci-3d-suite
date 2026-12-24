@@ -1577,7 +1577,7 @@ class TMatrice : public TContSerial
 		TMatrice(long	n);						// Matrice Identité
 		TMatrice(long	nl,	long	nc, double ValDef);
 		TMatrice(long	n, double ValDef);
-		TMatrice(TMatrice& Source);	// Matrice init par copie
+		TMatrice(const TMatrice& Source);	// Matrice init par copie
 		TMatrice(short keep, TVect *v1, ...);
 
 		// Contstruit une matrice de rotation autour de l'axe n° axe
@@ -1666,7 +1666,7 @@ class TMatrice : public TContSerial
 		virtual	TContenu&	operator []	(const long i ) const;
 
 		// Opérateur indicé à mettre en rvalue
-		virtual TVect	operator []	(const long i );
+		TVect	operator []	(const long i );
 
 		virtual TObj&		crochet		(const long i );
 

@@ -1,0 +1,1 @@
+../app-souris3dbms-mfc/DeclProcess.h

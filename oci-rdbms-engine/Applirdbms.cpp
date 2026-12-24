@@ -453,6 +453,7 @@ int TSTMultiRequ(TObjRDBMS	*pGen);
 //////////////////////////////////////////////////////////////////////////////
 //  PROGRAMME PRINCIPAL
 //////////////////////////////////////////////////////////////////////////////
+#if 0
 int toto_main(TObjRDBMS	*DBapp)
 {
 	// Connection
@@ -482,7 +483,6 @@ int toto_main(TObjRDBMS	*DBapp)
 
 	//DBapp->CurCur()->UpdateRequ();
 
-	//UpdateTableau(DBapp->CurCon());
 
 //	LectureTableau(DBapp->CurCon());
 
@@ -491,6 +491,7 @@ int toto_main(TObjRDBMS	*DBapp)
 
 	return 0;
 } 
+#endif
   
 
 
@@ -4181,10 +4182,10 @@ TList* TMemTable :: FindLine(short OR, int nchp, char *chp1, ...)
 				adpos[i++]	=	ci	=	va_arg(Marker, char*);
 			break;
 			case ORA_INT:
-				adpos[i++]	=	li	=	&va_arg(Marker, long);
+				adpos[i++]	=	li	=	(long*)va_arg(Marker, void*);
 			break;
 			case ORA_FLO:
-				adpos[i++]	=	di	=	&va_arg(Marker, double);
+				adpos[i++]	=	di	=	(double*)va_arg(Marker, void*);
 			break;
 			default:
 				reflec->pGen->SetErr("File:%s line:%d Type inconnu pour le champ:%s\n", __FILE__, __LINE__, chpi);
@@ -6168,6 +6169,7 @@ short	PadPrinDouble(TLectG *l, FILE *ficout, short elt)
 				
 	return OK;
 }
+#if 0
 /************************************************************************/
 /************************************************************************/
 int TSTMultiRequ(TObjRDBMS	*pGen)
@@ -6720,6 +6722,7 @@ TLectG	*TObjRDBMS :: FindLectG(char *lectname)
 	}
 	return NULL;	// 'lectname' non trouvé dans la liste
 }
+#endif
 //////////////////////////////////////////////////////////////////////////////
 // Ajout d'une connexion "cnx" à la liste GLOBALE des connexions de l'application
 // La connexion doit déjà être créée et initialisée.
@@ -6795,7 +6798,7 @@ short TObjRDBMS :: Connect(char *username, char *password, char *descriptor)
 {
 	sword	status;
 	TConnection	*conn	=	new TConnection();
-	status	=	conn->Connect(this, username, password, descript);
+	status	=	conn->Connect(this, username, password, descriptor);
 
 	if (status){
       conn->display_error(__FILE__, __LINE__);
@@ -9399,6 +9402,7 @@ int TFichier :: Write(char *format, ...)
 /****************************************************************************/
 /****************************************************************************/
 /****************************************************************************/
+#if 0
 /****************************************************************************/
 //////////////////// FONCTIONS TEST RUPTURES ///////////////////////////:
 /// A SORTIR de la LIB ensuite
@@ -9765,3 +9769,4 @@ short EvntB(TSynchro *S)
 	int Retcode = 0;
 	return Retcode;
 }
+#endif
