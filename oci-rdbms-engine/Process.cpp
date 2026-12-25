@@ -84,7 +84,7 @@ TProcess :: TProcess()
 	Statements	=	new TList;
 
 	// Chargement de la grammaire
-	Gram	=	new TGrammaire("C:\\MSDEV\\Projects\\Souris3DBMS\\meta.txt");
+	Gram	=	new TGrammaire("./app-souris3dbms-mfc/Meta.txt");
 
 	// Initialisation de la liste 'Phrase' courante:
 	Phrase	=	new TList();

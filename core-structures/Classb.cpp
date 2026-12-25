@@ -450,9 +450,10 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
 		  // car cette dernière fonction s'avère + complexe (mais on peut
 		  // toujours essayer)
 		  // @@dual->SetFils(NULL);
-		  dual->fils	=	NULL;
-		  // Effacer duale de la liste des pères
-		  delete(dual);
+		  if (dual) {
+			  dual->fils	=	NULL;
+			  delete(dual);
+		  }
 	  }
 	  return NbPere();		// Renvoyer la nouvelle taille=nb de reférences restantes
   }
@@ -6022,7 +6023,7 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
   ////////////////////////////////////////////////////////////////////////////
   void TArrO :: Libere ( )
   {
-	  if (fils) delete [] fils;
+	  if (fils) delete [] (TCase *)fils;
 	  // Il est très important d'annuler fils, car TContenant::~ va ensuite
 	  // être appelé et va essayer de faire un delete fils. Or, comme on
 	  // a deja libéré les cellules il faut être sûr que fils est à NULL,
