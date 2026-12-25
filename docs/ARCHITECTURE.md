@@ -133,8 +133,8 @@ classDiagram
 
 Le moteur C++ historique (1998–2008, Visual C++ 6.0 / OCI7) a été porté sous Linux (`gcc`/`g++` C++14) et connecté à **Oracle Database 23ai Free** :
 
-* **Contournement du blocage OCI7 (`ORA-03154`)** : Oracle 23ai refusant côté serveur le protocole historique OCI7 (`olog`), la couche `linux-compat/noyau_bridge.h/.cpp` et `noyau_bridge_c.c` délègue le transport réseau et le *Array Fetch* (`MAXARRAY = 12 000`) à la bibliothèque partagée Pro*C / OCI8+ **`libnoyau.so`** (`libnoyau-dso-etl`).
-* **Benchmarks mesurés (Linux Mint 22.3 x86_64 — Oracle 23ai Free `FREEPDB1`)** :
-  * Extraction Pro*C (`BENCH_DATA`, 50 000 lignes, connexion incluse) : **257,97 ms** (~193 821 lignes/s)
-  * Indexation dans l'arbre équilibré `TGBTree` (AVL, 50 000 clés) : **42,10 ms**
-  * Chargement vectoriel dans `TMatrice` (50 000 × 2) : **2,82 ms**
+* **Contournement du blocage OCI7 (`ORA-03154`)** : Oracle 23ai refusant côté serveur le protocole historique OCI7 (`olog`), le lecteur polymorphe **`TLectNoyau : public TLectG`** (`linux-compat/noyau_bridge.h/.cpp` + `noyau_bridge_c.c`) délègue le transport réseau et le *Array Fetch* (`MAXARRAY = 12 000`) à la bibliothèque partagée Pro*C / OCI8+ **`libnoyau.so`** (`libnoyau-dso-etl`), tout en conservant intact le moteur objet C++ (`TLectG::LoadTable`, `TMemTable`, `TLineVoid`, `TLineObj`, `TGBTree`).
+* **Benchmarks mesurés sur `BENCH_DATA` (50 000 lignes Oracle 23ai Free, connexion incluse + 2 index AVL `TGBTree`)** :
+  * Mode **`MEMVOID`** (`TLineVoid`, pseudo-structures `void**`) : **389,62 ms** (~128 330 lignes/s)
+  * Mode **`MEMOBJE`** (`TLineObj`, objets `TReel` & `TString`) : **536,42 ms** (~93 210 lignes/s, +41,73 Mo RSS)
+  * Recherche indexée **`TMemTable::FindLine`** par nom de colonne : **10,15 ms**

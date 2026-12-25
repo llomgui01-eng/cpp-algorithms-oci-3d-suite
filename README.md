@@ -149,9 +149,12 @@ classDiagram
     TObjGraph <|-- TCircle
 ```
 
-## Portage Linux & Benchmarks Oracle 23ai (`linux-compat/`)
-* **Couche de compatibilité (`linux-compat/`)** : émulation des types Win32/MFC (`stdafx.h`, `oci_stubs.cpp`) et pont C/C++ vers le moteur Pro*C / OCI8+ **`libnoyau.so`** (`noyau_bridge.h/.cpp`, `noyau_bridge_c.c`) permettant d'interroger **Oracle Database 23ai Free** malgré l'abandon côté serveur d'OCI7 (`ORA-03154`).
-* **Performances mesurées sur `BENCH_DATA` (50 000 lignes Oracle 23ai)** :
-  * Extraction Pro*C + instanciation C++ : **257,97 ms** (~193 821 lignes/s)
-  * Indexation AVL (`TGBTree`, 50 000 clés) : **42,10 ms**
-  * Chargement matriciel (`TMatrice` 50 000 × 2) : **2,82 ms**
+## Portage Linux x86_64 & Pont Oracle 23ai Pro*C (`linux-compat/`)
+
+Le moteur C++ historique (1998–2008, Visual C++ 6.0 / OCI7) a été porté sous Linux (`gcc`/`g++` C++14) et connecté à **Oracle Database 23ai Free** :
+
+* **Contournement du blocage OCI7 (`ORA-03154`)** : Oracle 23ai refusant côté serveur le protocole historique OCI7 (`olog`), le lecteur polymorphe **`TLectNoyau : public TLectG`** (`linux-compat/noyau_bridge.h/.cpp` + `noyau_bridge_c.c`) délègue le transport réseau et le *Array Fetch* (`MAXARRAY = 12 000`) à la bibliothèque partagée Pro*C / OCI8+ **`libnoyau.so`** (`libnoyau-dso-etl`), tout en conservant intact le moteur objet C++ (`TLectG::LoadTable`, `TMemTable`, `TLineVoid`, `TLineObj`, `TGBTree`).
+* **Benchmarks mesurés sur `BENCH_DATA` (50 000 lignes Oracle 23ai Free, connexion incluse + 2 index AVL `TGBTree`)** :
+  * Mode **`MEMVOID`** (`TLineVoid`, pseudo-structures `void**`) : **389,62 ms** (~128 330 lignes/s)
+  * Mode **`MEMOBJE`** (`TLineObj`, objets `TReel` & `TString`) : **536,42 ms** (~93 210 lignes/s, +41,73 Mo RSS)
+  * Recherche indexée **`TMemTable::FindLine`** par nom de colonne : **10,15 ms**

@@ -3,13 +3,16 @@
 #include <string.h>
 #include "noyau_util.h"
 
-typedef void (*NoyauRowCallback)(long id_ligne, const char* code_cat, const char* libelle, double montant, void* user_data);
-
-int noyau_fetch_bench_c(const char* user, const char* pass, const char* db,
-                        const char* sql, NoyauRowCallback cb, void* user_data) {
+typedef struct {
     DSO_xGen Gen;
-    memset(&Gen, 0, sizeof(DSO_xGen));
-    UTI_LECT* l1 = NULL;
+    UTI_LECT* l1;
+    int initialized;
+} NoyauCursorHandle;
+
+void* noyau_cursor_open(const char* user, const char* pass, const char* db,
+                        const char* sql, int* out_nchp) {
+    NoyauCursorHandle* h = (NoyauCursorHandle*)calloc(1, sizeof(NoyauCursorHandle));
+    if (!h) return NULL;
 
     char arg0[] = "souris3dbms_bridge";
     char arg1[512];
@@ -18,42 +21,55 @@ int noyau_fetch_bench_c(const char* user, const char* pass, const char* db,
              user, pass, db);
     char* argv[] = { arg0, arg1 };
 
-    if (DSO_InitApp(&Gen, "/user/passwd/base/module/app/date/source/heure/delai/oramod/trace", 2, argv) != OK) {
-        fprintf(stderr, "[NoyauBridge] Echec DSO_InitApp\n");
-        DSO_FinApp(&Gen);
-        return -1;
+    if (DSO_InitApp(&h->Gen, "/user/passwd/base/module/app/date/source/heure/delai/oramod/trace", 2, argv) != OK) {
+        DSO_FinApp(&h->Gen);
+        free(h);
+        return NULL;
+    }
+    h->initialized = 1;
+
+    if (UtiLectCreateFAuto(h->Gen.MainUname, h->Gen.MainPassw, h->Gen.MainInsta,
+                           &h->l1, &h->Gen, (char*)sql, "LECT_GENERIC") != OK) {
+        DSO_FinApp(&h->Gen);
+        free(h);
+        return NULL;
     }
 
-    if (UtiLectCreateFAuto(Gen.MainUname, Gen.MainPassw, Gen.MainInsta,
-                           &l1, &Gen, (char*)sql, "LECT_BENCH") != OK) {
-        fprintf(stderr, "[NoyauBridge] Echec UtiLectCreateFAuto\n");
-        DSO_FinApp(&Gen);
-        return -2;
+    if (out_nchp) *out_nchp = h->l1->Nchp;
+    return h;
+}
+
+int noyau_cursor_col_meta(void* handle, int col, char* out_name, int name_sz, int* out_type, int* out_lng) {
+    NoyauCursorHandle* h = (NoyauCursorHandle*)handle;
+    if (!h || !h->l1 || col < 0 || col >= h->l1->Nchp) return -1;
+    if (out_name && name_sz > 0) {
+        strncpy(out_name, h->l1->FmtI[col].Name ? h->l1->FmtI[col].Name : "", name_sz - 1);
+        out_name[name_sz - 1] = '\0';
     }
-
-    while (l1->FetchOrRead(l1) == OK) {
-        int r = l1->Curline;
-        long id_ligne = 0;
-        const char* code_cat = "";
-        const char* libelle = "";
-        double montant = 0.0;
-
-        if (l1->Data[r][0]) {
-            id_ligne = (l1->FmtI[0].Type == ORA_FLO)
-                ? (long)(*(double*)l1->Data[r][0])
-                : (*(long*)l1->Data[r][0]);
-        }
-        if (l1->Data[r][1]) code_cat = (const char*)l1->Data[r][1];
-        if (l1->Data[r][2]) libelle  = (const char*)l1->Data[r][2];
-        if (l1->Data[r][3]) {
-            montant = (l1->FmtI[3].Type == ORA_FLO)
-                ? (*(double*)l1->Data[r][3])
-                : (double)(*(long*)l1->Data[r][3]);
-        }
-
-        cb(id_ligne, code_cat, libelle, montant, user_data);
-    }
-
-    DSO_FinApp(&Gen);
+    if (out_type) *out_type = h->l1->FmtI[col].Type;
+    if (out_lng)  *out_lng  = h->l1->FmtI[col].Lng;
     return 0;
+}
+
+int noyau_cursor_fetch(void* handle, void** out_row_ptrs) {
+    NoyauCursorHandle* h = (NoyauCursorHandle*)handle;
+    if (!h || !h->l1) return KO;
+
+    int st = h->l1->FetchOrRead(h->l1);
+    if (st != OK) return st;
+
+    int r = h->l1->Curline;
+    for (int c = 0; c < h->l1->Nchp; ++c) {
+        out_row_ptrs[c] = h->l1->Data[r][c];
+    }
+    return OK;
+}
+
+void noyau_cursor_close(void* handle) {
+    NoyauCursorHandle* h = (NoyauCursorHandle*)handle;
+    if (!h) return;
+    if (h->initialized) {
+        DSO_FinApp(&h->Gen);
+    }
+    free(h);
 }
