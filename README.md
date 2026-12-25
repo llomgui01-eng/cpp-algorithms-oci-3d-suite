@@ -148,3 +148,10 @@ classDiagram
     TObjGraph <|-- TPolyEdre
     TObjGraph <|-- TCircle
 ```
+
+## Portage Linux & Benchmarks Oracle 23ai (`linux-compat/`)
+* **Couche de compatibilité (`linux-compat/`)** : émulation des types Win32/MFC (`stdafx.h`, `oci_stubs.cpp`) et pont C/C++ vers le moteur Pro*C / OCI8+ **`libnoyau.so`** (`noyau_bridge.h/.cpp`, `noyau_bridge_c.c`) permettant d'interroger **Oracle Database 23ai Free** malgré l'abandon côté serveur d'OCI7 (`ORA-03154`).
+* **Performances mesurées sur `BENCH_DATA` (50 000 lignes Oracle 23ai)** :
+  * Extraction Pro*C + instanciation C++ : **257,97 ms** (~193 821 lignes/s)
+  * Indexation AVL (`TGBTree`, 50 000 clés) : **42,10 ms**
+  * Chargement matriciel (`TMatrice` 50 000 × 2) : **2,82 ms**
