@@ -91,8 +91,25 @@ inline CString operator+(const char* a, const CString& b) { return CString(std::
 
 class CObject { public: virtual ~CObject() {} };
 class CGdiObject : public CObject { public: BOOL DeleteObject() { return TRUE; } };
-class CPen : public CGdiObject { public: CPen(int=0, int=0, COLORREF=0) {} };
-class CBrush : public CGdiObject { public: CBrush(COLORREF=0) {} };
+#ifdef USE_WX_GUI
+#include <wx/dc.h>
+#include <wx/pen.h>
+#include <wx/brush.h>
+#endif
+#define GetRValue(rgb) ((BYTE)(rgb))
+#define GetGValue(rgb) ((BYTE)(((WORD)(rgb)) >> 8))
+#define GetBValue(rgb) ((BYTE)((rgb) >> 16))
+
+class CPen : public CGdiObject {
+public:
+    int style; int width; COLORREF color;
+    CPen(int s=0, int w=1, COLORREF c=0) : style(s), width(w), color(c) {}
+};
+class CBrush : public CGdiObject {
+public:
+    COLORREF color;
+    CBrush(COLORREF c=0) : color(c) {}
+};
 class CFont : public CGdiObject { public: BOOL GetLogFont(LOGFONT*) { return TRUE; } BOOL CreateFontIndirect(const LOGFONT*) { return TRUE; } };
 class CRgn : public CGdiObject { public: BOOL CreateEllipticRgn(int,int,int,int){return TRUE;} int CombineRgn(CRgn*,CRgn*,int){return 1;} };
 class CBitmap : public CGdiObject { public: BOOL CreateCompatibleBitmap(void*,int,int){return TRUE;} int GetObject(int,void*){return 0;} };
@@ -106,29 +123,99 @@ inline CWinApp* AfxGetApp() { static CWinApp app; return &app; }
 
 class CDC : public CObject {
 public:
+    CPoint m_curPos;
+    CPen* m_curPen = nullptr;
+    CBrush* m_curBrush = nullptr;
+    COLORREF m_txtColor = 0;
+#ifdef USE_WX_GUI
+    wxDC* m_wxDC = nullptr;
+    CDC(wxDC* dc = nullptr) : m_wxDC(dc) {}
+    wxColour ToWx(COLORREF c) const { return wxColour(GetRValue(c), GetGValue(c), GetBValue(c)); }
+#endif
     BOOL CreateCompatibleDC(CDC*) { return TRUE; }
     BOOL DeleteDC() { return TRUE; }
-    CPoint MoveTo(int, int) { return CPoint(); }
-    CPoint MoveTo(POINT) { return CPoint(); }
-    BOOL LineTo(int, int) { return TRUE; }
-    BOOL LineTo(POINT) { return TRUE; }
-    BOOL Rectangle(int, int, int, int) { return TRUE; }
-    BOOL Rectangle(const RECT*) { return TRUE; }
-    BOOL RoundRect(int, int, int, int, int, int) { return TRUE; }
-    BOOL RoundRect(RECT, POINT) { return TRUE; }
-    BOOL RoundRect(const RECT*, POINT) { return TRUE; }
-    BOOL Ellipse(int, int, int, int) { return TRUE; }
-    BOOL Ellipse(RECT) { return TRUE; }
-    BOOL Ellipse(const RECT*) { return TRUE; }
+    CPoint MoveTo(int x, int y) { CPoint old = m_curPos; m_curPos = CPoint(x, y); return old; }
+    CPoint MoveTo(POINT pt) { return MoveTo(pt.x, pt.y); }
+    BOOL LineTo(int x, int y) {
+#ifdef USE_WX_GUI
+        if (m_wxDC) m_wxDC->DrawLine(m_curPos.x, m_curPos.y, x, y);
+#endif
+        m_curPos = CPoint(x, y); return TRUE;
+    }
+    BOOL LineTo(POINT pt) { return LineTo(pt.x, pt.y); }
+    BOOL Rectangle(int x1, int y1, int x2, int y2) {
+#ifdef USE_WX_GUI
+        if (m_wxDC) m_wxDC->DrawRectangle(x1, y1, x2 - x1, y2 - y1);
+#endif
+        return TRUE;
+    }
+    BOOL Rectangle(const RECT* r) { return r ? Rectangle(r->left, r->top, r->right, r->bottom) : FALSE; }
+    BOOL RoundRect(int x1, int y1, int x2, int y2, int w, int h) {
+#ifdef USE_WX_GUI
+        if (m_wxDC) m_wxDC->DrawRoundedRectangle(x1, y1, x2 - x1, y2 - y1, w / 2.0);
+#endif
+        return TRUE;
+    }
+    BOOL RoundRect(RECT r, POINT p) { return RoundRect(r.left, r.top, r.right, r.bottom, p.x, p.y); }
+    BOOL RoundRect(const RECT* r, POINT p) { return r ? RoundRect(*r, p) : FALSE; }
+    BOOL Ellipse(int x1, int y1, int x2, int y2) {
+#ifdef USE_WX_GUI
+        if (m_wxDC) m_wxDC->DrawEllipse(x1, y1, x2 - x1, y2 - y1);
+#endif
+        return TRUE;
+    }
+    BOOL Ellipse(RECT r) { return Ellipse(r.left, r.top, r.right, r.bottom); }
+    BOOL Ellipse(const RECT* r) { return r ? Ellipse(*r) : FALSE; }
     BOOL Arc(const RECT*, POINT, POINT) { return TRUE; }
     BOOL Arc(RECT, POINT, POINT) { return TRUE; }
-    BOOL Polygon(const POINT*, int) { return TRUE; }
-    BOOL Polyline(const POINT*, int) { return TRUE; }
+    BOOL Polygon(const POINT* pts, int n) {
+#ifdef USE_WX_GUI
+        if (m_wxDC && pts && n > 0) {
+            wxPoint* wpts = new wxPoint[n];
+            for (int i = 0; i < n; ++i) wpts[i] = wxPoint(pts[i].x, pts[i].y);
+            m_wxDC->DrawPolygon(n, wpts);
+            delete[] wpts;
+        }
+#endif
+        return TRUE;
+    }
+    BOOL Polyline(const POINT* pts, int n) {
+#ifdef USE_WX_GUI
+        if (m_wxDC && pts && n > 0) {
+            wxPoint* wpts = new wxPoint[n];
+            for (int i = 0; i < n; ++i) wpts[i] = wxPoint(pts[i].x, pts[i].y);
+            m_wxDC->DrawLines(n, wpts);
+            delete[] wpts;
+        }
+#endif
+        return TRUE;
+    }
     BOOL FillRgn(CRgn*, CBrush*) { return TRUE; }
-    BOOL TextOut(int, int, const char*, int=0) { return TRUE; }
-    int DrawText(const char*, RECT*, UINT) { return 0; }
-    CSize GetTextExtent(const char*, int=0) { return CSize(8, 12); }
-    COLORREF SetTextColor(COLORREF c) { return c; }
+    BOOL TextOut(int x, int y, const char* txt, int=0) {
+#ifdef USE_WX_GUI
+        if (m_wxDC && txt) m_wxDC->DrawText(wxString::FromUTF8(txt), x, y);
+#endif
+        return TRUE;
+    }
+    int DrawText(const char* txt, RECT* r, UINT) {
+#ifdef USE_WX_GUI
+        if (m_wxDC && txt && r) m_wxDC->DrawLabel(wxString::FromUTF8(txt), wxRect(r->left, r->top, r->right - r->left, r->bottom - r->top), wxALIGN_CENTER);
+#endif
+        return 12;
+    }
+    CSize GetTextExtent(const char* txt, int=0) {
+#ifdef USE_WX_GUI
+        if (m_wxDC && txt) { wxCoord w, h; m_wxDC->GetTextExtent(wxString::FromUTF8(txt), &w, &h); return CSize(w, h); }
+#endif
+        return CSize(8, 12);
+    }
+    COLORREF SetTextColor(COLORREF c) {
+        COLORREF old = m_txtColor; m_txtColor = c;
+#ifdef USE_WX_GUI
+        if (m_wxDC) m_wxDC->SetTextForeground(ToWx(c));
+#endif
+        return old;
+    }
     COLORREF SetBkColor(COLORREF c) { return c; }
     CPoint GetWindowOrg() const { return CPoint(); }
     CPoint SetWindowOrg(int, int) { return CPoint(); }
@@ -138,6 +225,23 @@ public:
     void LPtoDP(RECT*) {}
     BOOL RectVisible(const RECT*) const { return TRUE; }
     BOOL BitBlt(int, int, int, int, CDC*, int, int, DWORD) { return TRUE; }
+    CPen* SelectObject(CPen* p) {
+        CPen* old = m_curPen; m_curPen = p;
+#ifdef USE_WX_GUI
+        if (m_wxDC && p) {
+            wxPenStyle st = (p->style == PS_DASH) ? wxPENSTYLE_SHORT_DASH : (p->style == PS_DOT ? wxPENSTYLE_DOT : wxPENSTYLE_SOLID);
+            m_wxDC->SetPen(wxPen(ToWx(p->color), p->width > 0 ? p->width : 1, st));
+        }
+#endif
+        return old;
+    }
+    CBrush* SelectObject(CBrush* b) {
+        CBrush* old = m_curBrush; m_curBrush = b;
+#ifdef USE_WX_GUI
+        if (m_wxDC && b) m_wxDC->SetBrush(wxBrush(ToWx(b->color)));
+#endif
+        return old;
+    }
     template<typename T> T* SelectObject(T* p) { return p; }
 };
 class CClientDC : public CDC { public: CClientDC(CWnd*) {} };

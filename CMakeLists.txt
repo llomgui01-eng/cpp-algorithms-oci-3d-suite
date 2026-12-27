@@ -25,7 +25,7 @@ add_executable(souris3dbms_oracle_bench
     linux-compat/noyau_bridge.cpp
     linux-compat/noyau_bridge_c.c
     linux-compat/static_globals.cpp
-    linux-compat/oci_stubs.cpp
+    linux-compat/oci_stubs.cpp linux-compat/static_globals.cpp
     core-structures/Classb.cpp
     core-structures/cmaths.cpp
     graphics-3d-engine/igraph.cpp
@@ -46,3 +46,23 @@ target_link_directories(souris3dbms_oracle_bench PRIVATE
     /opt/oracle/instantclient_21_15
 )
 target_link_libraries(souris3dbms_oracle_bench PRIVATE noyau clntsh m pthread)
+
+
+execute_process(COMMAND wx-config --cxxflags OUTPUT_VARIABLE WX_CXXFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND wx-config --libs OUTPUT_VARIABLE WX_LIBS OUTPUT_STRIP_TRAILING_WHITESPACE)
+separate_arguments(WX_CXXFLAGS_LIST UNIX_COMMAND "${WX_CXXFLAGS}")
+separate_arguments(WX_LIBS_LIST UNIX_COMMAND "${WX_LIBS}")
+
+add_executable(souris3dbms_gui
+    main_gui.cpp
+    core-structures/cmaths.cpp
+    core-structures/Classb.cpp
+    graphics-3d-engine/igraph.cpp
+    oci-rdbms-engine/Applirdbms.cpp
+    oci-rdbms-engine/Process.cpp
+    linux-compat/oci_stubs.cpp
+    linux-compat/static_globals.cpp
+)
+target_compile_definitions(souris3dbms_gui PRIVATE USE_WX_GUI)
+target_compile_options(souris3dbms_gui PRIVATE ${WX_CXXFLAGS_LIST})
+target_link_libraries(souris3dbms_gui PRIVATE ${WX_LIBS_LIST})
