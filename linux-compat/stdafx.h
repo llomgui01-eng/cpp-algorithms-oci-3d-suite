@@ -145,14 +145,14 @@ public:
     BOOL LineTo(POINT pt) { return LineTo(pt.x, pt.y); }
     BOOL Rectangle(int x1, int y1, int x2, int y2) {
 #ifdef USE_WX_GUI
-        if (m_wxDC) m_wxDC->DrawRectangle(x1, y1, x2 - x1, y2 - y1);
+        if (m_wxDC) m_wxDC->DrawRectangle(std::min(x1, x2), std::min(y1, y2), abs(x2 - x1), abs(y2 - y1));
 #endif
         return TRUE;
     }
     BOOL Rectangle(const RECT* r) { return r ? Rectangle(r->left, r->top, r->right, r->bottom) : FALSE; }
     BOOL RoundRect(int x1, int y1, int x2, int y2, int w, int h) {
 #ifdef USE_WX_GUI
-        if (m_wxDC) m_wxDC->DrawRoundedRectangle(x1, y1, x2 - x1, y2 - y1, w / 2.0);
+        if (m_wxDC) m_wxDC->DrawRoundedRectangle(std::min(x1, x2), std::min(y1, y2), abs(x2 - x1), abs(y2 - y1), abs(w) / 2.0);
 #endif
         return TRUE;
     }
@@ -160,7 +160,7 @@ public:
     BOOL RoundRect(const RECT* r, POINT p) { return r ? RoundRect(*r, p) : FALSE; }
     BOOL Ellipse(int x1, int y1, int x2, int y2) {
 #ifdef USE_WX_GUI
-        if (m_wxDC) m_wxDC->DrawEllipse(x1, y1, x2 - x1, y2 - y1);
+        if (m_wxDC) m_wxDC->DrawEllipse(std::min(x1, x2), std::min(y1, y2), abs(x2 - x1), abs(y2 - y1));
 #endif
         return TRUE;
     }
@@ -197,17 +197,39 @@ public:
 #endif
         return TRUE;
     }
-    int DrawText(const char* txt, RECT* r, UINT) {
-#ifdef USE_WX_GUI
-        if (m_wxDC && txt && r) m_wxDC->DrawLabel(wxString::FromUTF8(txt), wxRect(r->left, r->top, r->right - r->left, r->bottom - r->top), wxALIGN_CENTER);
-#endif
-        return 12;
-    }
     CSize GetTextExtent(const char* txt, int=0) {
 #ifdef USE_WX_GUI
         if (m_wxDC && txt) { wxCoord w, h; m_wxDC->GetTextExtent(wxString::FromUTF8(txt), &w, &h); return CSize(w, h); }
 #endif
         return CSize(8, 12);
+    }
+    COLORREF m_bkColor = RGB(255, 255, 255);
+    COLORREF SetBkColor(COLORREF c) {
+        COLORREF old = m_bkColor; m_bkColor = c;
+#ifdef USE_WX_GUI
+        if (m_wxDC) m_wxDC->SetTextBackground(ToWx(c));
+#endif
+        return old;
+    }
+    int DrawText(const char* s, RECT* r, UINT) {
+#ifdef USE_WX_GUI
+        if (m_wxDC && s && r) {
+            int h = abs(r->bottom - r->top);
+            if (h < 6) h = 6;
+            int w = abs(r->right - r->left);
+            int len = (int)strlen(s); if (len < 1) len = 1;
+            int pxH = std::min((int)(h * 0.72), (int)((w * 1.45) / len));
+            if (pxH < 6) pxH = 6;
+            wxFont fnt(wxSize(0, pxH), wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD);
+            m_wxDC->SetFont(fnt);
+            m_wxDC->SetTextForeground(ToWx(m_txtColor));
+            wxRect wr(std::min(r->left, r->right), std::min(r->top, r->bottom),
+                      abs(r->right - r->left), abs(r->bottom - r->top));
+            m_wxDC->DrawLabel(wxString(s), wr, wxALIGN_CENTER);
+            return h;
+        }
+#endif
+        return 12;
     }
     COLORREF SetTextColor(COLORREF c) {
         COLORREF old = m_txtColor; m_txtColor = c;
@@ -216,7 +238,6 @@ public:
 #endif
         return old;
     }
-    COLORREF SetBkColor(COLORREF c) { return c; }
     CPoint GetWindowOrg() const { return CPoint(); }
     CPoint SetWindowOrg(int, int) { return CPoint(); }
     CWnd* GetWindow() const { return nullptr; }

@@ -4,7 +4,7 @@ project(Souris3DBMS_Debug C CXX)
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_BUILD_TYPE Debug)
 
-add_compile_options(-g -O0)
+add_compile_options(-O2)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fpermissive -Wno-conversion-null -Wno-write-strings -Wno-format")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fcommon -Wno-implicit-function-declaration -Wno-incompatible-pointer-types")
 

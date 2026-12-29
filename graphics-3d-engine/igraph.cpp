@@ -1489,6 +1489,9 @@ CString dbgtxt;
   /////////////////////////////////////////////////////////////////////////////
   BOOL TDocCoo :: TextInRect(CRect cadre_texte , CString txt, CDC *pDC)
   {
+#ifdef USE_WX_GUI
+	  return (pDC->DrawText(txt, &cadre_texte, DT_CENTER | DT_VCENTER) != 0);
+#endif
 	  // La police utilisée doit s'adapter au zoom en variant sa taille
 	  // verticale et horizontale:
 	  // Pour cela, on récupère la FONTE courante de notre VUE, et on en modifie

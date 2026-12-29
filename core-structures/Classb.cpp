@@ -9698,9 +9698,41 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
   ////////////////////////////////////////////////////////////////////////////
   short TGraphGraphicNode :: Draw(CDC* pDC, TDocCoo	*Rp)
   {
-	  // Dessin d'un cercle ou anneau représentant le Node
-	  // avec la taille et couleur... voulues et définies dans le constructeur:
-	  return 0;
+	  if (!position || !Rp || !pDC) return 0;
+	  double px = (*position)[0];
+	  double py = (*position)[1];
+	  CPen penExt(PS_SOLID, 2, RGB(25, 35, 50));
+	  CBrush brExt(NodeColor);
+	  CPen* oldP = pDC->SelectObject(&penExt);
+	  CBrush* oldB = pDC->SelectObject(&brExt);
+
+	  // Anneau externe
+	  CPoint p1 = Rp->ToPoint(px - 0.5 * ExtSize, py + 0.5 * ExtSize);
+	  CPoint p2 = Rp->ToPoint(px + 0.5 * ExtSize, py - 0.5 * ExtSize);
+	  pDC->Ellipse(CRect(p1, p2));
+
+	  // Pastille interne si IntSize > 0
+	  if (IntSize > 0 && IntSize < ExtSize) {
+		  CBrush brInt(RGB(255, 255, 255));
+		  pDC->SelectObject(&brInt);
+		  CPoint q1 = Rp->ToPoint(px - 0.5 * IntSize, py + 0.5 * IntSize);
+		  CPoint q2 = Rp->ToPoint(px + 0.5 * IntSize, py - 0.5 * IntSize);
+		  pDC->Ellipse(CRect(q1, q2));
+		  pDC->SelectObject(&brExt);
+	  }
+
+	  // Etiquette du noeud
+	  if (strlen((const char*)NmNode) > 0) {
+		  COLORREF oldTxt = pDC->SetTextColor(RGB(15, 25, 45));
+		  CPoint lbl = Rp->ToPoint(px, py - 0.65 * ExtSize);
+		  CRect rLbl(lbl.x - 60, lbl.y - 12, lbl.x + 60, lbl.y + 12);
+		  pDC->DrawText((const char*)NmNode, &rLbl, DT_CENTER | DT_VCENTER);
+		  pDC->SetTextColor(oldTxt);
+	  }
+
+	  pDC->SelectObject(oldB);
+	  pDC->SelectObject(oldP);
+	  return 1;
   }
 
   ////////////////////////////////////////////////////////////////////////////
@@ -9724,7 +9756,7 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
 	  // mais une longueur de polyligne.
 	  // Dans ce cas, il faut que les points de la polyligne aient déjà été définis.
 	  TGraphGeoNode	*From, *To;
-	  From	=	(TGraphGeoNode*)FromNode;
+	  From = (TGraphGeoNode*)FromNode; To = (TGraphGeoNode*)ToNode; if (!From || !To || !From->position || !To->position) return 0.0;
 	  To	=	(TGraphGeoNode*)ToNode;
 	  return TVect(  (*(From->position) - *(To->position))  ).GetNorme();
 	  // Voir à simplifer l'expression ci-dessus pour que on puyis avoir un opérateur
@@ -9799,10 +9831,28 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
   ////////////////////////////////////////////////////////////////////////////
   short TGraphGraphicArc :: Draw(CDC* pDC, TDocCoo	*Rp)
   {
-	  // Dessin d'une ligne ou polyligne représentant le chemmin de longueur
-	  // "longueur" de l'ARC.
-	  // avec l'épaisseur et couleur... voulues et définies dans le constructeur:
-	  return 0;
+	  if (!Rp || !pDC) return 0;
+	  CPen penArc(PS_SOLID, Epaisseur > 0 ? Epaisseur : 2, ArcColor);
+	  CPen* oldP = pDC->SelectObject(&penArc);
+
+	  if (lstvect && lstvect->Cardinal() >= 2) {
+		  TVect* v0 = (TVect*)&((*lstvect)[0]);
+		  Rp->MoveTo(pDC, (*v0)[0], (*v0)[1]);
+		  for (long i = 1; i < lstvect->Cardinal(); ++i) {
+			  TVect* vi = (TVect*)&((*lstvect)[i]);
+			  Rp->LineTo(pDC, (*vi)[0], (*vi)[1]);
+		  }
+	  } else if (FromNode && ToNode) {
+		  TGraphGeoNode* fn = (TGraphGeoNode*)FromNode;
+		  TGraphGeoNode* tn = (TGraphGeoNode*)ToNode;
+		  if (fn->position && tn->position) {
+			  Rp->MoveTo(pDC, (*(fn->position))[0], (*(fn->position))[1]);
+			  Rp->LineTo(pDC, (*(tn->position))[0], (*(tn->position))[1]);
+		  }
+	  }
+
+	  pDC->SelectObject(oldP);
+	  return 1;
   }
 
   ////////////////////////////////////////////////////////////////////////////

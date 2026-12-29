@@ -158,3 +158,22 @@ Le moteur C++ historique (1998–2008, Visual C++ 6.0 / OCI7) a été porté sou
   * Mode **`MEMVOID`** (`TLineVoid`, pseudo-structures `void**`) : **389,62 ms** (~128 330 lignes/s)
   * Mode **`MEMOBJE`** (`TLineObj`, objets `TReel` & `TString`) : **536,42 ms** (~93 210 lignes/s, +41,73 Mo RSS)
   * Recherche indexée **`TMemTable::FindLine`** par nom de colonne : **10,15 ms**
+
+## Aperçu Visuel (Portage Linux / wxWidgets)
+
+L'exécutable `souris3dbms_gui` permet de basculer à chaud entre 4 représentations graphiques natives du moteur C++ :
+
+| Moteur 3D & Caméras (`[1]`) | Arbre AVL Équilibré `TGBTree` (`[2]`) |
+| :---: | :---: |
+| ![Cube 3D](docs/preview_3d.png) | ![Arbre AVL](docs/preview_avl.png) |
+
+| Graphe Géographique `TGraphe` (`[3]`) | Arbre `(2,4)` à Balises `TABTree` (`[4]`) |
+| :---: | :---: |
+| ![Graphe Géographique](docs/preview_graph.png) | ![Arbre (2,4)](docs/preview_abtree.png) |
+
+### Raccourcis & Contrôles Interactifs
+- **`[1]` / `[2]` / `[3]` / `[4]`** : Basculer entre Cube 3D, Arbre AVL, Graphe Géographique et Arbre `(2,4)`
+- **`[Espace]` ou `[+]`** : Insérer une clé aléatoire en direct dans l'arbre actif (AVL ou `(2,4)`)
+- **`[O]` / `[P]` / `[F]`** : Caméra Orthogonale, Perspective ou Fisheye (Scène 3D)
+- **`[C]` / `[R]` / `[B]`** : Paramètres caméra, réinitialisation du zoom, benchmark 3D (1000 frames)
+- **Clic droit** : Menu contextuel complet | **Molette** : Zoom dynamique | **Clic gauche + glisser** : Rotation 3D
