@@ -1,3 +1,6 @@
+#include <vector>
+#include <map>
+#include <algorithm>
 #include "stdafx.h"
 
 #ifndef CLASSB
@@ -9555,11 +9558,20 @@ TContSerial&	TContSerial :: operator =	(const TContSerial& src)
   ////////////////////////////////////////////////////////////////////////////
   // Calcul du Plus court chemin.											//
   ////////////////////////////////////////////////////////////////////////////
-  short TGraphe :: Pcc()
-  {
-	  return OK;
+  short TGraphe :: Pcc() { return OK; }
+  double TGraphe :: ShortestPath(TGraphNode* src, TGraphNode* dst, TList* out) {
+    if(!src||!dst||!Nodes||!Arcs) return -1.0;
+    long n=Nodes->Cardinal(),m=Arcs->Cardinal(); std::map<TGraphNode*,int> id;
+    for(long i=0;i<n;++i) id[(TGraphNode*)Nodes->GotObj(i)]=(int)i;
+    if(!id.count(src)||!id.count(dst)) return -1.0;
+    int sId=id[src],tId=id[dst]; std::vector<double> d(n,1e18); std::vector<int> pN(n,-1); std::vector<TGraphArc*> pA(n,nullptr); std::vector<bool> vis(n,false); d[sId]=0.0;
+    for(long st=0;st<n;++st){int u=-1;for(int i=0;i<n;++i)if(!vis[i]&&(u==-1||d[i]<d[u]))u=i;if(u==-1||d[u]>=1e17||u==tId)break;vis[u]=true;auto* uN=(TGraphNode*)Nodes->GotObj(u);
+      for(long j=0;j<m;++j){auto* a=(TGraphArc*)Arcs->GotObj(j);TGraphNode* vN=(a->FromNode==uN)?a->ToNode:((!Oriented&&a->ToNode==uN)?a->FromNode:nullptr);
+        if(vN&&id.count(vN)){int v=id[vN];double w=(a->cost>0)?a->cost:(a->longueur>0?a->longueur:1.0);if(d[u]+w<d[v]){d[v]=d[u]+w;pN[v]=u;pA[v]=a;}}}}
+    if(d[tId]>=1e17) return -1.0;
+    if(out){std::vector<TGraphArc*> ph;for(int c=tId;c!=-1&&pA[c];c=pN[c])ph.push_back(pA[c]);std::reverse(ph.begin(),ph.end());for(auto* a:ph)out->Append(a,NULL);}
+    return d[tId];
   }
-  ////////////////////////////////////////////////////////////////////////////
   // Destruction physique d'un ARC du Graphe, la fonction détruit en plus	//
   // toutes les références ou connexions associées.							//
   //																		//

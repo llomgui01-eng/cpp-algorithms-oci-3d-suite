@@ -2015,6 +2015,7 @@ class TGraphe : public TContSerial
 		short		DelArc(TGraphArc *arc);
 
 		short	Pcc();
+		double	ShortestPath(TGraphNode* src, TGraphNode* dst, TList* outArcs);
 
 		// Pas de fonctionnalité implémentée pour les virtuelles pures
 		virtual TContenu*	MakObj		( ) const {return NULL;};
