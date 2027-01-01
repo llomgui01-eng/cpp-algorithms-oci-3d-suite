@@ -278,7 +278,7 @@ public:
     void SetCameraMode(int mode) {
         camMode = mode;
         if (mode == 0) docCoo->CamDoc = camO;
-        else if (mode == 1) { camP->focale = focale; docCoo->CamDoc = camP; }
+        else if (mode == 1) { camP->focale = focale; camP->Orig->data[0][2] = 450.0; docCoo->CamDoc = camP; }
         else { camF->Ray=fishRay; camF->Orig->data[0][2]=310.0; docCoo->CamDoc=camF; }
         if (canvas) canvas->Refresh(); else Refresh();
     }
