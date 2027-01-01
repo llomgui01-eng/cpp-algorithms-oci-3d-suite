@@ -59,7 +59,6 @@ class TCameraG : public TSysCoo
 		// Virtuelle pure
 		virtual short  Project(TVect& pt3D, TVect&	pt2D) = 0;
 		virtual TVect* ProjInv(CPoint	ptdoc, TDocCoo *Rp) = 0;
-		virtual short GetSubdivisions() const { return 1; }
 };
 //////////////////////////////////////////////////////////////////////////////
 //																			//
@@ -85,7 +84,6 @@ class TCameraO : public TCameraG
 		double		Zplan;		// Comme ortho, profondeur courante du dessin
 		virtual short Project(TVect& pt3D, TVect&	pt2D);
 		virtual TVect* ProjInv(CPoint	ptdoc, TDocCoo *Rp);
-		virtual short GetSubdivisions() const { return 24; }
 };
 //////////////////////////////////////////////////////////////////////////////
 //																			//
@@ -104,7 +102,6 @@ class TCamFish : public TCameraO
 		virtual ~TCamFish();
 		virtual short Project(TVect& pt3D, TVect&	pt2D);
 		virtual TVect* ProjInv(CPoint	ptdoc, TDocCoo *Rp);
-		virtual short GetSubdivisions() const { return 24; }
 };
 
 //////////////////////////////////////////////////////////////////////////////

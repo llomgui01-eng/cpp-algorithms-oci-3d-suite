@@ -121,13 +121,30 @@ CString dbgtxt;
   }
   ////////////////////////////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////////
-  short TCamFish :: Project(TVect& pt3D, TVect& pt2D)
-{
-	double N=pt3D.GetNorme();
-	double al=(fabs(N)>1e-9)?(Ray/N):0.0;
-	TVect q=pt3D; q*=al; pt2D=q*(*Proj); return MATOK;
-}
-TVect* TCamFish :: ProjInv(CPoint ptdoc, TDocCoo *Rp)
+  short TCamFish :: Project(TVect& pt3D, TVect&	pt2D)
+  {
+	  // D'abord, on norme le vecteur d'origine pt3D
+	  double	N		=	pt3D.GetNorme( );
+	  double	alpha;
+	  // Le coef est alors le Rayon divisé par la norme (sauf pour le centre de
+	  // la sphère).
+	  if (fabs(N) > 0)	alpha	=	Ray	/	N; else alpha	=	0;
+
+	  // On multiplie le vecteur 3D par alpha:
+	  pt3D	*=	alpha;
+
+	  // On applique la matrice de projection Hortogonale au vecteur source
+	  pt2D	=	pt3D*(*Proj);
+
+	  return MATOK;	// ok
+  }
+  ////////////////////////////////////////////////////////////////////////////
+  // Anti-Projection d'un point document dans l'espace:
+  // Il est en effet nécessaire, après une saisie, de faire correspondre les
+  // points document à des points 3D dont l'apparence c'est à dire la re-projection
+  // sera identique:
+  ////////////////////////////////////////////////////////////////////////////
+  TVect* TCamFish :: ProjInv(CPoint ptdoc, TDocCoo *Rp)
   {
 	  // Ici c'est plus compliqué !!
 	  // En effet, lorsque l'on fait des saisies, si l'on veut que
@@ -670,27 +687,50 @@ TVect* TCamFish :: ProjInv(CPoint ptdoc, TDocCoo *Rp)
   // Méthode virtuelle de dessin
   ////////////////////////////////////////////////////////////////////////////
   short	TPolyGon :: Draw(CDC* pDC, TDocCoo	*Rp)
-{
-	long i, npt=LstPoints->Cardinal(); short codret=1;
-	TVect *v1, *v2, c3(3), c2(2), d2(2);
-	CBrush *ob=pDC->SelectObject(Opac);
-	if(npt<2){ pDC->SelectObject(ob); return codret; }
-	short sub=Rp->CamDoc->GetSubdivisions();
-	CPoint *poly=new CPoint[npt*sub]; long idx=0;
-	for(i=0;i<npt;i++){
-		v1=(TVect*)LstPoints->GotObj(i); v2=(TVect*)LstPoints->GotObj((i+1)%npt);
-		for(short k=0;k<sub;k++){
-			double t=(double)k/sub; TVect q(3);
-			for(int c=0;c<3;c++) q.data[0][c]=v1->data[0][c]+t*(v2->data[0][c]-v1->data[0][c]);
-			Rp->CamDoc->FromCoor(c3,q); Rp->CamDoc->Project(c3,c2); Rp->FromCoor(d2,c2);
-			poly[idx++]=Rp->GetPoint(d2);
-		}
-	}
-	if(pDC->Polygon(poly,idx)) codret=MATOK;
-	delete[] poly; pDC->SelectObject(ob); return codret;
-}
+  {
+	  // Dessiner dans le contexte, l'ensemble des points/vertex
+	  // de l'objet
+	  long	i, npt;
+	  short	codret = 1;
+	  TVect	*vtxi, Cam3D(3), Cam2D(2), Doc2D(2);
+	  CBrush	*oldbrush = pDC->SelectObject(Opac);
 
-TPolyLine :: TPolyLine( )
+	  // Nombre d'elts de points du polygone:
+	  npt = LstPoints->Cardinal();
+	  // Création du tableau de point entiers nécessaire
+	  // à la fonction de tracé de polygones remplis
+	  // Rem: cela bouffe de la place mais est plus rapide
+	  // que de faire des moveto, lineto. De plus, comme nos
+	  // objets sont stockés sous forme de points réels et non
+	  // d'entiers on ne peut pas directement stocker des tableaux
+	  // de points dans les objets graphiques (a moins de mettre
+	  // des entiers)
+	  CPoint	*poly	=	new CPoint[npt];
+
+	  for (i = 0; i < npt; i++){
+		  vtxi	=	(TVect *)LstPoints->GotObj(i);
+		  // Passage en coordonnées caméra 3D des points du SCU
+		  Rp->CamDoc->FromCoor(Cam3D, *vtxi);
+		  // Projection en points 2D caméra
+		  Rp->CamDoc->Project(Cam3D, Cam2D);
+		  // Passage en coordonnées document:
+		  Rp->FromCoor(Doc2D, Cam2D);
+		  // Stockage du point sous forme d'entiers:
+		  poly[i]	=	Rp->GetPoint(Doc2D);
+	  }
+	  // Rem: le polygone est fermé automatiquement et paint
+	  // avec la brosse courrante
+	  //if (pDC->Polyline( poly, npt)) codret	=	MATOK;
+	  if (pDC->Polygon( poly, npt)) codret	=	MATOK;
+	  delete[] poly;
+	  pDC->SelectObject(oldbrush);
+	  return	codret;
+  }
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Recupérer l'origine du système du document sous forme de CPoint.
+  ////////////////////////////////////////////////////////////////////////////
+  TPolyLine :: TPolyLine( )
   {
 	  PolyColor		=	RGB(0,0,0);
 	  ContourColor	=	RGB(0, 0, 0);	// Contour Noir par défaut
@@ -823,33 +863,106 @@ TPolyLine :: TPolyLine( )
   // Méthode virtuelle de dessin
   ////////////////////////////////////////////////////////////////////////////
   short	TPolyLine :: Draw(CDC* pDC, TDocCoo	*Rp)
-{
-	long i, npt; short codret=1, style=LstAffich?1:0;
-	TVect *v1, *v2, c3(3), c2(2), d2(2);
-	TList *ls=LstAffich?LstAffich:LstPoints;
-	CPen cr(PS_SOLID,Epaisseur,PolyColor); CPen *oc=pDC->SelectObject(&cr);
-	CBrush br(PolyColor); CBrush *ob=pDC->SelectObject(&br);
-	npt=ls->Cardinal();
-	if(npt<2){ pDC->SelectObject(oc); pDC->SelectObject(ob); return codret; }
-	short sub=Rp->CamDoc->GetSubdivisions();
-	bool cl=(IsClosed!=0)||(style==1); long ns=cl?npt:(npt-1);
-	CPoint *poly=new CPoint[ns*sub+2]; long idx=0;
-	for(i=0;i<ns;i++){
-		v1=(TVect*)ls->GotObj(i); v2=(TVect*)ls->GotObj((i+1)%npt);
-		for(short k=0;k<sub;k++){
-			double t=(double)k/sub; TVect q(3);
-			for(int c=0;c<3;c++) q.data[0][c]=v1->data[0][c]+t*(v2->data[0][c]-v1->data[0][c]);
-			Rp->CamDoc->FromCoor(c3,q); Rp->CamDoc->Project(c3,c2); Rp->FromCoor(d2,c2);
-			poly[idx++]=Rp->GetPoint(d2);
-		}
-	}
-	if(!cl){ v1=(TVect*)ls->GotObj(npt-1); Rp->CamDoc->FromCoor(c3,*v1); Rp->CamDoc->Project(c3,c2); Rp->FromCoor(d2,c2); poly[idx++]=Rp->GetPoint(d2); }
-	if(!style){ if(IsClosed&&idx>0) poly[idx++]=poly[0]; if(pDC->Polyline(poly,idx)) codret=MATOK; }
-	else{ if(pDC->Polygon(poly,idx)) codret=MATOK; CPen pc(PS_SOLID,0,ContourColor); pDC->SelectObject(&pc); if(Contour&&idx>0){ poly[idx++]=poly[0]; if(pDC->Polyline(poly,idx)) codret=MATOK; } }
-	pDC->SelectObject(oc); pDC->SelectObject(ob); delete[] poly; return codret;
-}
+  {
+	  // Dessiner dans le contexte, l'ensemble des points/vertex
+	  // de l'objet
+	  long	i, npt;
+	  short	codret = 1, style = 0;
+	  TVect	*vtxi, Cam3D(3), Cam2D(2), Doc2D(2);
+	  TList	*lsdraw;
 
-TContenu *TPolyEdre :: MakObj ( ) const
+	  if (LstAffich){
+		  // la liste des points est définie comme un polygone de
+		  // double polyligne, utiliser cette liste:
+		  lsdraw	=	LstAffich;
+		  style		=	1;
+	  }else{
+		  lsdraw	=	LstPoints;
+	  }
+	  // Selection du crayon et de la couleur
+	  COLORREF cr = PolyColor;
+	  CPen		CrayonR(PS_SOLID, Epaisseur, cr);
+   	  CPen*		oldcrayon	=	pDC->SelectObject(&CrayonR);
+	  CBrush	Br(PolyColor);
+	  CBrush	*oldbrush	=	pDC->SelectObject(&Br);
+
+
+	  // Nombre d'elts de points du polygone:
+	  npt = lsdraw->Cardinal();
+	  // Création du tableau de point entiers nécessaire
+	  // à la fonction de tracé de polygones remplis
+	  // Rem: cela bouffe de la place mais est plus rapide
+	  // que de faire des moveto, lineto. De plus, comme nos
+	  // objets sont stockés sous forme de points réels et non
+	  // d'entiers on ne peut pas directement stocker des tableaux
+	  // de points dans les objets graphiques (a moins de mettre
+	  // des entiers)
+	  CPoint	*poly	=	new CPoint[npt+1];
+
+	  for (i = 0; i < npt; i++){
+		  vtxi	=	(TVect *)lsdraw->GotObj(i);
+		  // Passage en coordonnées caméra 3D des points du SCU
+		  Rp->CamDoc->FromCoor(Cam3D, *vtxi);
+		  // Projection en points 2D caméra
+		  Rp->CamDoc->Project(Cam3D, Cam2D);
+		  // Passage en coordonnées document:
+		  Rp->FromCoor(Doc2D, Cam2D);
+		  // Stockage du point sous forme d'entiers:
+		  poly[i]	=	Rp->GetPoint(Doc2D);
+	  }
+	  // Rem: le polygone est fermé automatiquement et paint
+	  // avec la brosse courrante
+	  if (!style){
+		  if (IsClosed){
+			  poly[i]	=	poly[0];
+			  npt++;
+		  }
+		  if (pDC->Polyline( poly, npt)) codret	=	MATOK;
+	  }else{
+		  if (pDC->Polygon(  poly, npt)) codret	=	MATOK;
+
+		  CPen		PCont(PS_SOLID, 0, ContourColor);
+   		  pDC->SelectObject(&PCont);
+		  if (Contour){
+			  poly[i]	=	poly[0];
+			  npt++;
+			  if (pDC->Polyline( poly, npt)) codret	=	MATOK;
+		  }
+	  }
+   	  pDC->SelectObject(oldcrayon);
+	  pDC->SelectObject(oldbrush);
+	  delete[] poly;
+	  return	codret;
+  }
+  
+
+  //// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ????????????????????????????????
+  //// *******************************************
+  //// Penser à faire dans la classe des systèmes de coordonnées TSysCoo
+  //// Les fonctions de rotations équivalentes de la forme
+  //// short TSysCoo :: RotZCtrCAMObj(TObjGraph*,	double alpha) où on n'a pas besoin
+  //// de préciser le système de coordonnées sys puisque c'est l'objet courrant
+  //// Mais par contre on précisera l'objet graphique à transformer qui est un objet
+  //// TObjGraph dérivé.
+  //// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ????????????????????????????????
+  //// *******************************************
+  //// Penser aussi a faire une copie de container qui ne copierait pas physiquement
+  //// plusieurs fois un de ses éléments qui serait référencé à plusieurs endroits
+  //// de la même liste.
+  //// Faire aussi une copie de container où les objets sont tous une nouvelle référence
+  //// à l'élément copié !!!
+  
+
+  
+  
+  ////////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////
+  //							CLASSE TPOLYEDRE
+  ////////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////
+  
+  ////////////////////////////////////////////////////////////////////////////
+  TContenu *TPolyEdre :: MakObj ( ) const
   {
 	TPolyEdre *newl = new TPolyEdre();
 	*newl->LstFaces	=	*LstFaces;
