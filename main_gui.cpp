@@ -369,8 +369,26 @@ public:
             
             if (wpts.size() >= 2) { dc.SetPen(wxPen(wxColour(220, 40, 40), 4)); dc.DrawLines((int)wpts.size(), wpts.data()); }
 
+            auto drawSegLbl = [&](wxPoint a, wxPoint b, const wxString& txt, wxColour fg) {
+                double dx = b.x - a.x, dy = b.y - a.y, len = std::hypot(dx, dy);
+                if (len < 28.0) return;
+                double ang = -std::atan2(dy, dx) * 180.0 / M_PI;
+                if (ang > 90.0) ang -= 180.0; else if (ang < -90.0) ang += 180.0;
+                double rad = -ang * M_PI / 180.0, nx = -dy / len, ny = dx / len;
+                wxSize ts = dc.GetTextExtent(txt);
+                double mx = 0.5 * (a.x + b.x) + nx * 13.0, my = 0.5 * (a.y + b.y) + ny * 13.0;
+                int tx = (int)std::lround(mx - (ts.x * 0.5 * std::cos(rad) - ts.y * 0.5 * std::sin(rad)));
+                int ty = (int)std::lround(my - (ts.x * 0.5 * std::sin(rad) + ts.y * 0.5 * std::cos(rad)));
+                dc.SetTextForeground(fg); dc.DrawRotatedText(txt, tx, ty, ang);
+            };
             std::vector<wxPoint> trk{{-280, 155}, {-90, 110}, {85, 175}, {280, 125}};
             dc.SetPen(wxPen(wxColour(20, 130, 200), 3)); dc.DrawLines((int)trk.size(), trk.data());
+            double pkCur = 100.0;
+            for (size_t i = 0; i + 1 < trk.size(); ++i) {
+                double segL = std::hypot(trk[i+1].x - trk[i].x, trk[i+1].y - trk[i].y);
+                drawSegLbl(trk[i], trk[i+1], wxString::Format("T%zu: %.0fm [PK %.0f]", i + 1, segL, pkCur), wxColour(15, 85, 145));
+                pkCur += segL;
+            }
             double bestD = 1e18, bestPK = 100.0, bestLat = 0.0, accL = 100.0; wxPoint pp = trk[0];
             for (size_t i = 0; i + 1 < trk.size(); ++i) {
                 double ax = trk[i].x, ay = trk[i].y, bx = trk[i+1].x, by = trk[i+1].y, dx = bx - ax, dy = by - ay, L = std::hypot(dx, dy);
@@ -440,6 +458,19 @@ public:
                     if (bev.size() >= 2) {
                         dc.SetPen(wxPen(wxColour(245, 170, 15), 4));
                         dc.DrawLines((int)bev.size(), bev.data());
+                        for (size_t k = 0; k + 1 < sp.size(); ++k) {
+                            double dx = sp[k+1].x - sp[k].x, dy = sp[k+1].y - sp[k].y, len = std::hypot(dx, dy);
+                            if (len < 34.0) continue;
+                            double ang = -std::atan2(dy, dx) * 180.0 / M_PI;
+                            if (ang > 90.0) ang -= 180.0; else if (ang < -90.0) ang += 180.0;
+                            double rad = -ang * M_PI / 180.0, nx = -dy / len, ny = dx / len;
+                            wxString lbl = wxString::Format("%.0f km", len / docCoo->GetScalDoc());
+                            wxSize ts = dc.GetTextExtent(lbl);
+                            double mx = 0.5 * (sp[k].x + sp[k+1].x) + nx * 16.0, my = 0.5 * (sp[k].y + sp[k+1].y) + ny * 16.0;
+                            int tx = (int)std::lround(mx - (ts.x * 0.5 * std::cos(rad) - ts.y * 0.5 * std::sin(rad)));
+                            int ty = (int)std::lround(my - (ts.x * 0.5 * std::sin(rad) + ts.y * 0.5 * std::cos(rad)));
+                            dc.SetTextForeground(wxColour(165, 95, 0)); dc.DrawRotatedText(lbl, tx, ty, ang);
+                        }
                     }
                 }
             }
