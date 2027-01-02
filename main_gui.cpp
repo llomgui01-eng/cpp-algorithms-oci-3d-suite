@@ -9,6 +9,8 @@
 #include "cmaths.h"
 #include "igraph.h"
 #include "GeoMath.h"
+#include "SigNetworks.h"
+#include "SigSurfaces.h"
 
 class CameraDialog : public wxDialog {
 public:
@@ -46,6 +48,68 @@ public:
     TGraphe* geoGraph;
     TList *geoNodes, *geoArcs;
     int sigMode = 0, pccSrcIdx = 1, pccDstIdx = 7;
+    std::vector<TGeoSurface*> rootSurfaces;
+    std::vector<TGeoSurface*> allSurfaces;
+    TGeoSurface* hoveredSurface = nullptr;
+
+    void ClearSurfaces() {
+        for (auto* s : allSurfaces) delete s;
+        allSurfaces.clear();
+        rootSurfaces.clear();
+        hoveredSurface = nullptr;
+    }
+
+    void BuildDemoSurfaces() {
+        ClearSurfaces();
+        auto makePoly = [&](TGeoSurface* s, std::initializer_list<std::pair<double,double>> pts) {
+            for (const auto& p : pts) s->AddVertex(p.first, p.second);
+            s->CloseAndComputeMetrics();
+            allSurfaces.push_back(s);
+            return s;
+        };
+        if (sigMode == 1) {
+            auto* bRhone = makePoly(new TBassinVersant(100, "Bassin Rhone-Saone", 1700.0, false),
+                {{72, 152}, {138, 162}, {198, 136}, {215, 78}, {194, 22}, {212, -38},
+                 {188, -112}, {152, -182}, {82, -185}, {68, -115}, {84, -48}, {64, 18}, {86, 88}});
+            auto* sbSaone = makePoly(new TBassinVersant(101, "Sous-Bassin Saone-Doubs", 480.0, false),
+                {{92, 144}, {148, 148}, {196, 124}, {202, 74}, {168, 44}, {118, 38}, {88, 72}, {102, 112}});
+            sbSaone->LinkToParent(bRhone, REL_HYDRO_DRAINAGE);
+            auto* retVouglans = makePoly(new TBassinVersant(102, "Retenue Vouglans", 120.0, true),
+                {{142, 118}, {182, 114}, {192, 86}, {176, 62}, {152, 68}, {164, 88}, {146, 102}});
+            retVouglans->LinkToParent(sbSaone, REL_HYDRO_DRAINAGE);
+            auto* isoJura = makePoly(new TIsohypse(103, "Isohypse +400m", 400.0),
+                {{154, 112}, {178, 108}, {186, 88}, {174, 70}, {160, 74}, {168, 92}});
+            isoJura->LinkToParent(retVouglans, REL_TOPO_ISOHYPSE);
+
+            auto* bSeine = makePoly(new TBassinVersant(110, "Bassin Seine-Normandie", 560.0, false),
+                {{-148, 178}, {-65, 192}, {18, 182}, {62, 146}, {88, 92}, {104, 24},
+                 {58, 2}, {8, 16}, {-38, 62}, {-95, 98}, {-152, 128}});
+            auto* sbYonne = makePoly(new TBassinVersant(111, "Sous-Bassin Yonne", 110.0, false),
+                {{28, 82}, {74, 86}, {96, 48}, {82, 12}, {42, 14}, {22, 46}});
+            sbYonne->LinkToParent(bSeine, REL_HYDRO_DRAINAGE);
+
+            rootSurfaces.push_back(bRhone);
+            rootSurfaces.push_back(bSeine);
+        } else {
+            auto* depRhone = makePoly(new TZoneAdmin(200, "Dept Rhone (69)", "69", ADMIN_DEPARTEMENT, 1880000),
+                {{52, 8}, {112, 18}, {158, -12}, {164, -68}, {132, -108}, {72, -102}, {48, -54}, {64, -22}});
+            auto* cantLyon = makePoly(new TZoneAdmin(201, "Canton Lyon-Centre", "6901", ADMIN_CANTON, 165000),
+                {{72, -22}, {122, -18}, {142, -52}, {126, -88}, {82, -86}, {68, -56}});
+            cantLyon->LinkToParent(depRhone, REL_ADMIN_INCLUSION);
+            auto* comPartDieu = makePoly(new TZoneAdmin(202, "Commune Lyon-Part-Dieu", "69383", ADMIN_COMMUNE, 58000),
+                {{86, -38}, {116, -36}, {124, -58}, {112, -74}, {88, -72}, {82, -54}});
+            comPartDieu->LinkToParent(cantLyon, REL_ADMIN_INCLUSION);
+
+            auto* depParis = makePoly(new TZoneAdmin(210, "Dept Paris-IDF (75)", "75", ADMIN_DEPARTEMENT, 2140000),
+                {{-48, 148}, {12, 164}, {76, 148}, {84, 96}, {52, 54}, {-16, 52}, {-54, 88}, {-42, 118}});
+            auto* cantNord = makePoly(new TZoneAdmin(211, "Canton Paris-Nord-Est", "7510", ADMIN_CANTON, 310000),
+                {{-18, 144}, {34, 148}, {66, 126}, {58, 94}, {12, 92}, {-22, 112}});
+            cantNord->LinkToParent(depParis, REL_ADMIN_INCLUSION);
+
+            rootSurfaces.push_back(depRhone);
+            rootSurfaces.push_back(depParis);
+        }
+    }
     wxPanel* canvas = nullptr;
     double pccTotalCost = 0.0;
     TList *pccArcs = nullptr;
@@ -109,6 +173,25 @@ public:
         });
         canvas->Bind(wxEVT_LEFT_UP, [this](wxMouseEvent&) { dragging=false; panning=false; });
         canvas->Bind(wxEVT_MOTION, [this](wxMouseEvent& e) {
+            if (sceneMode == 2 && !rootSurfaces.empty()) {
+                wxSize sz = canvas->GetClientSize();
+                double sc = docCoo->GetScalDoc();
+                if (sc > 1e-6) {
+                    double wx = (e.GetX() - (sz.x / 2.0 + panOffset.x)) / sc;
+                    double wy = -(e.GetY() - (sz.y / 2.0 + panOffset.y)) / sc;
+                    double edgeTol = 8.0 / sc;
+                    for (auto* s : allSurfaces) { s->IsHovered = false; s->IsNearEdge = false; }
+                    TGeoSurface* hit = nullptr;
+                    for (auto* r : rootSurfaces) {
+                        TGeoSurface* cand = r->FindDeepestAt(wx, wy, edgeTol);
+                        if (cand && (!hit || cand->ZOrder >= hit->ZOrder)) hit = cand;
+                    }
+                    if (hit != hoveredSurface || hit != nullptr) {
+                        hoveredSurface = hit;
+                        canvas->Refresh(false);
+                    }
+                }
+            }
             if(panning&&e.Dragging()){wxPoint c=e.GetPosition();panOffset.x+=c.x-lastMouse.x;panOffset.y+=c.y-lastMouse.y;lastMouse=c;if (canvas) canvas->Refresh(); else Refresh();}else if(dragging&&e.Dragging()&&sceneMode==4&&activeHandle>0){
                 wxPoint c=e.GetPosition(); double dx=c.x-lastMouse.x, dy=c.y-lastMouse.y; lastMouse=c;
                 if(activeHandle==1){rfAx+=dx;rfAy+=dy;}else if(activeHandle==2){rfBx+=dx;rfBy+=dy;}else{pkX+=dx;pkY+=dy;}
@@ -261,17 +344,62 @@ public:
             int e[][3]={{0,1,220},{0,2,135},{2,3,250},{3,4,110},{0,4,380},{4,5,330},{0,5,580},{5,6,245},{6,7,405},{8,7,315},{0,8,465},{0,9,310},{9,8,195},{9,10,330},{0,10,490},{0,11,420},{11,8,165},{11,6,370}};
             for(auto& x:e) mkA(x[0],x[1],x[2],3,RGB(70,130,210)); pccSrcIdx=1; pccDstIdx=7;
         } else if(sigMode==1){
-            const char* nm[]={"SRC SEINE","YONNE","MONTEREAU","ECL. PARIS","LE HAVRE","SAONE","RHONE","CONFL. LYON","AVIGNON","CAMARGUE"};
-            double xy[][2]={{80,50},{55,15},{35,55},{0,90},{-110,140},{115,85},{175,-10},{95,-35},{100,-105},{110,-165}};
-            for(int i=0;i<10;i++) mkN(nm[i],xy[i][0],xy[i][1],24,RGB(30,110,210));
-            int e[][3]={{0,2,85},{1,2,70},{2,3,120},{3,4,210},{5,7,140},{6,7,130},{7,8,160},{8,9,110},{2,5,190}};
-            for(auto& x:e) mkA(x[0],x[1],x[2],4,RGB(30,120,220)); pccSrcIdx=0; pccDstIdx=9;
+            struct FN { const char* nm; double x, y; HydroNodeType tp; };
+            FN nodes[] = {
+                {"SRC SEINE", 85, 65, HYDRO_SOURCE}, {"YONNE", 55, 20, HYDRO_SOURCE},
+                {"MONTEREAU", 35, 60, HYDRO_CONFLUENT}, {"MARNE", 40, 125, HYDRO_SOURCE},
+                {"CONFL. CHARENTON", 5, 95, HYDRO_CONFLUENT}, {"OISE", -25, 165, HYDRO_SOURCE},
+                {"CONFL. ANDRESY", -35, 115, HYDRO_CONFLUENT}, {"ECL. ROUEN", -75, 130, HYDRO_ECLUSE},
+                {"ESTUAIRE HAVRE", -125, 145, HYDRO_EMBOUCHURE}, {"SRC SAONE", 130, 125, HYDRO_SOURCE},
+                {"DOUBS", 175, 85, HYDRO_SOURCE}, {"CONFL. VERDUN", 115, 65, HYDRO_CONFLUENT},
+                {"HAUT RHONE", 185, -5, HYDRO_SOURCE}, {"CONFL. LYON", 100, -30, HYDRO_CONFLUENT},
+                {"ISERE", 165, -65, HYDRO_SOURCE}, {"CONFL. VALENCE", 102, -75, HYDRO_CONFLUENT},
+                {"DELTA CAMARGUE", 112, -165, HYDRO_EMBOUCHURE}
+            };
+            for (const auto& nd : nodes) { TVect pt(nd.x, nd.y); geoNodes->Append(new TFluvialNode(nd.nm, pt, nd.tp), NULL); }
+            int e[][3] = {
+                {0,2,85},{1,2,70},{2,4,65},{3,4,90},{4,6,55},{5,6,80},{6,7,75},{7,8,85},
+                {9,11,95},{10,11,85},{11,13,120},{12,13,130},{13,15,95},{14,15,80},{15,16,140},
+                {2,11,180}
+            };
+            for (auto& x : e) {
+                auto* u = (TGraphGraphicNode*)geoNodes->GotObj(x[0]);
+                auto* v = (TGraphGraphicNode*)geoNodes->GotObj(x[1]);
+                TList* pts = new TList(); pts->Append(new TVect(*(u->position)), NULL); pts->Append(new TVect(*(v->position)), NULL);
+                auto* ar = new TFluvialArc(pts, 1, x[2], true);
+                ar->FromNode = u; ar->ToNode = v; ar->cost = x[2]; ar->longueur = x[2];
+                geoArcs->Append(ar, NULL);
+            }
+            ComputeHydroHierarchy(geoGraph);
+            pccSrcIdx = 0; pccDstIdx = 16;
+            BuildDemoSurfaces();
         } else {
-            const char* nm[]={"GARE NORD","BOBIGNY","LGV LILLE","LGV EST","GARE LYON","CREUSOT","PART-DIEU","LGV MED","LGV ATL"};
-            double xy[][2]={{0,110},{45,125},{25,185},{180,115},{15,75},{80,-5},{100,-55},{115,-155},{-145,20}};
-            for(int i=0;i<9;i++) mkN(nm[i],xy[i][0],xy[i][1],26,RGB(170,50,180));
-            int e[][3]={{0,1,25},{1,2,180},{1,3,310},{0,4,15},{4,5,240},{5,6,95},{6,7,260},{4,8,340},{8,6,410}};
-            for(auto& x:e) mkA(x[0],x[1],x[2],4,RGB(170,50,180)); pccSrcIdx=2; pccDstIdx=7;
+            struct RN { const char* nm; double x, y; FerroNodeType tp; };
+            RN nodes[] = {
+                {"GARE NORD", 0, 115, FERRO_GARE}, {"BIF. BOBIGNY", 45, 130, FERRO_BIFURCATION},
+                {"GARE LILLE", 25, 185, FERRO_GARE}, {"GARE STRASBOURG", 185, 115, FERRO_GARE},
+                {"GARE LYON", 15, 80, FERRO_GARE}, {"BIF. CREUSOT", 80, -5, FERRO_BIFURCATION},
+                {"PART-DIEU", 100, -55, FERRO_GARE}, {"GARE MARSEILLE", 115, -155, FERRO_GARE},
+                {"BIF. COURTALAIN", -65, 55, FERRO_BIFURCATION}, {"GARE BORDEAUX", -145, -45, FERRO_GARE},
+                {"HALTE DIJON", 95, 45, FERRO_HALTE}
+            };
+            for (const auto& nd : nodes) { TVect pt(nd.x, nd.y); geoNodes->Append(new TFerroNode(nd.nm, pt, nd.tp), NULL); }
+            struct RE { int u, v; double w; FerroTrackType tt; };
+            RE e[] = {
+                {0,1,25,VOIE_LGV},{1,2,180,VOIE_LGV},{1,3,310,VOIE_LGV},{0,4,15,DOUBLE_VOIE},
+                {4,5,240,VOIE_LGV},{5,6,95,VOIE_LGV},{6,7,260,VOIE_LGV},{4,8,140,VOIE_LGV},
+                {8,9,320,VOIE_LGV},{4,10,280,DOUBLE_VOIE},{10,6,190,DOUBLE_VOIE},{8,6,410,VOIE_UNIQUE}
+            };
+            for (const auto& x : e) {
+                auto* u = (TGraphGraphicNode*)geoNodes->GotObj(x.u);
+                auto* v = (TGraphGraphicNode*)geoNodes->GotObj(x.v);
+                TList* pts = new TList(); pts->Append(new TVect(*(u->position)), NULL); pts->Append(new TVect(*(v->position)), NULL);
+                auto* ar = new TFerroArc(pts, x.tt, true);
+                ar->FromNode = u; ar->ToNode = v; ar->cost = x.w; ar->longueur = x.w;
+                geoArcs->Append(ar, NULL);
+            }
+            pccSrcIdx = 2; pccDstIdx = 7;
+            BuildDemoSurfaces();
         }
         RecomputePCC();
     }
@@ -310,7 +438,15 @@ public:
             CDC hudDC(&dc);
             const char* sc[] = {"1: Cube 3D", "2: Arbre AVL (TGBTree)", "3: Graphe Geo (TGraphe)", "4: Arbre (2,4) (TABTree)", "5: GeoMath (RFCNX & PK)"};
             CString hud; hud.Format("Souris3DBMS - Scene %s | Portage Linux wxWidgets", sc[sceneMode]);
-            hudDC.SetTextColor(RGB(20, 30, 50)); if(sceneMode==2&&geoNodes&&geoNodes->Cardinal()>1){long n=geoNodes->Cardinal();CString p2;p2.Format("%s (%s) | PCC: %s -> %s | Cout: %.0f | Clic Droit = Menu SIG/Bench",(const char*)geoGraph->Nom,geoGraph->Oriented?"Oriente":"Non oriente",(const char*)((TGraphNode*)geoNodes->GotObj(pccSrcIdx%n))->NmNode,(const char*)((TGraphNode*)geoNodes->GotObj(pccDstIdx%n))->NmNode,pccTotalCost);hudDC.TextOut(15, 64, p2);}
+            hudDC.SetTextColor(RGB(20, 30, 50)); if(sceneMode==2&&geoNodes&&geoNodes->Cardinal()>1){long n=geoNodes->Cardinal();CString p2;p2.Format("%s (%s) | PCC: %s -> %s | Cout: %.0f | Clic Droit = Menu SIG/Bench",(const char*)geoGraph->Nom,geoGraph->Oriented?"Oriente":"Non oriente",(const char*)((TGraphNode*)geoNodes->GotObj(pccSrcIdx%n))->NmNode,(const char*)((TGraphNode*)geoNodes->GotObj(pccDstIdx%n))->NmNode,pccTotalCost);if (hoveredSurface) {
+                CString hInfo;
+                hInfo.Format("  ||  Survol: %s (Aire=%.0f%s)",
+                    (const char*)hoveredSurface->BuildHierarchyBreadcrumb(),
+                    hoveredSurface->Area,
+                    hoveredSurface->IsNearEdge ? " | PROCHE CONTOUR" : "");
+                p2 += hInfo;
+            }
+            hudDC.TextOut(15, 64, p2);}
         hudDC.TextOut(15, 44, hud);
             dc.SetDeviceOrigin(490, 340);
             CDC mfcDC(&dc);
@@ -331,7 +467,15 @@ public:
         CDC hudDC(&dc);
         const char* sc[] = {"1: Cube 3D", "2: Arbre AVL (TGBTree)", "3: Graphe Geo (TGraphe)", "4: Arbre (2,4) (TABTree)", "5: GeoMath (RFCNX & PK)"};
         CString hud; hud.Format("Scene: %s | Zoom: %.2f | Clic Droit ou [1]=3D [2]=AVL [3]=Graphe [4]=Arbre(a,b) [5]=GeoMath [Espace/+]=+Cle [O/P/F]=Cam [C]=Params [R]=Reset [B]=Bench", sc[sceneMode], docCoo->GetScalDoc());
-        hudDC.SetTextColor(RGB(20, 30, 50)); if(sceneMode==2&&geoNodes&&geoNodes->Cardinal()>1){long n=geoNodes->Cardinal();CString p2;p2.Format("%s (%s) | PCC: %s -> %s | Cout: %.0f | Clic Droit = Menu SIG/Bench",(const char*)geoGraph->Nom,geoGraph->Oriented?"Oriente":"Non oriente",(const char*)((TGraphNode*)geoNodes->GotObj(pccSrcIdx%n))->NmNode,(const char*)((TGraphNode*)geoNodes->GotObj(pccDstIdx%n))->NmNode,pccTotalCost);hudDC.TextOut(15, 64, p2);}
+        hudDC.SetTextColor(RGB(20, 30, 50)); if(sceneMode==2&&geoNodes&&geoNodes->Cardinal()>1){long n=geoNodes->Cardinal();CString p2;p2.Format("%s (%s) | PCC: %s -> %s | Cout: %.0f | Clic Droit = Menu SIG/Bench",(const char*)geoGraph->Nom,geoGraph->Oriented?"Oriente":"Non oriente",(const char*)((TGraphNode*)geoNodes->GotObj(pccSrcIdx%n))->NmNode,(const char*)((TGraphNode*)geoNodes->GotObj(pccDstIdx%n))->NmNode,pccTotalCost);if (hoveredSurface) {
+                CString hInfo;
+                hInfo.Format("  ||  Survol: %s (Aire=%.0f%s)",
+                    (const char*)hoveredSurface->BuildHierarchyBreadcrumb(),
+                    hoveredSurface->Area,
+                    hoveredSurface->IsNearEdge ? " | PROCHE CONTOUR" : "");
+                p2 += hInfo;
+            }
+            hudDC.TextOut(15, 64, p2);}
         hudDC.TextOut(15, 44, hud);
         dc.SetDeviceOrigin(sz.x/2+panOffset.x,sz.y/2+panOffset.y); CDC mfcDC(&dc);
         if (sceneMode == 0) { axeX->Draw(&mfcDC, docCoo); axeY->Draw(&mfcDC, docCoo); axeZ->Draw(&mfcDC, docCoo); cube->Draw(&mfcDC, docCoo); }
@@ -405,6 +549,10 @@ public:
             dc.DrawText(wxString::Format("RFCNX: %d segments (ca=%d cb=%d S=%.0f) | PK=%.1fm (deport=%.1fm)",
                 nSeg, ca, cb, ((ca?1:0)+(cb?1:0))*clr, bestPK, bestLat), -310, 205);
         } else {
+            for (auto* surf : allSurfaces) {
+                if (surf && surf != hoveredSurface) surf->Draw(&mfcDC, docCoo);
+            }
+            if (hoveredSurface) hoveredSurface->Draw(&mfcDC, docCoo);
             for (long i = 0; i < geoArcs->Cardinal(); ++i) ((TGraphGraphicArc*)&((*geoArcs)[i]))->Draw(&mfcDC, docCoo);
             long n = geoNodes ? geoNodes->Cardinal() : 0;
             if (pccArcs && pccArcs->Cardinal() > 0 && n > 1) {
@@ -429,7 +577,7 @@ public:
                     std::vector<wxPoint> sp;
                     for (const auto& v : ch) {
                         double sc = docCoo->GetScalDoc();
-                        sp.emplace_back((int)std::lround((double)const_cast<TVect&>(v)[0] * sc), (int)std::lround((double)const_cast<TVect&>(v)[1] * sc));
+                        sp.emplace_back((int)std::lround((double)const_cast<TVect&>(v)[0] * sc), (int)std::lround(-(double)const_cast<TVect&>(v)[1] * sc));
                     }
                     double d = 7.0;
                     std::vector<wxPoint> bev;

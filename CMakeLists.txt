@@ -13,7 +13,7 @@ include_directories(linux-compat core-structures graphics-3d-engine oci-rdbms-en
 add_executable(souris3dbms_debug
     main_debug.cpp
     core-structures/cmaths.cpp
-    core-structures/Classb.cpp core-structures/GeoMath.cpp
+    core-structures/Classb.cpp core-structures/GeoMath.cpp core-structures/SigNetworks.cpp core-structures/SigSurfaces.cpp
     graphics-3d-engine/igraph.cpp
     oci-rdbms-engine/Applirdbms.cpp
     oci-rdbms-engine/Process.cpp
@@ -26,7 +26,7 @@ add_executable(souris3dbms_oracle_bench
     linux-compat/noyau_bridge_c.c
     linux-compat/static_globals.cpp
     linux-compat/oci_stubs.cpp linux-compat/static_globals.cpp
-    core-structures/Classb.cpp core-structures/GeoMath.cpp
+    core-structures/Classb.cpp core-structures/GeoMath.cpp core-structures/SigNetworks.cpp core-structures/SigSurfaces.cpp
     core-structures/cmaths.cpp
     graphics-3d-engine/igraph.cpp
     oci-rdbms-engine/Applirdbms.cpp
@@ -56,7 +56,7 @@ separate_arguments(WX_LIBS_LIST UNIX_COMMAND "${WX_LIBS}")
 add_executable(souris3dbms_gui
     main_gui.cpp
     core-structures/cmaths.cpp
-    core-structures/Classb.cpp core-structures/GeoMath.cpp
+    core-structures/Classb.cpp core-structures/GeoMath.cpp core-structures/SigNetworks.cpp core-structures/SigSurfaces.cpp
     graphics-3d-engine/igraph.cpp
     oci-rdbms-engine/Applirdbms.cpp
     oci-rdbms-engine/Process.cpp
